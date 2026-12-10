@@ -1,0 +1,31 @@
+IRIDE EYEWEAR - Tema WordPress + WooCommerce
+
+INSTALLAZIONE
+1. Aspetto > Temi > Aggiungi > Carica tema > iride-eyewear.zip > Attiva.
+2. Installa e attiva WooCommerce e completa la configurazione guidata
+   (crea da solo le pagine Negozio, Carrello, Pagamento, Il mio account).
+3. Aspetto > Demo Iride > "Importa prodotti demo" (8 montature con immagini).
+4. Impostazioni > Lettura > "Una pagina statica" e scegli una pagina come Home:
+   il tema le applica automaticamente hero ottotipo + ultimi prodotti.
+5. Aspetto > Menu: assegna "Menu principale" e "Menu footer".
+6. Aspetto > Personalizza > Opzioni Iride: testi hero, footer, vantaggi
+   in scheda prodotto, colore accento. Logo in Identità del sito.
+
+HEADER E FOOTER CON ELEMENTOR (in ordine di priorità)
+- Elementor Pro: Modelli > Theme Builder > Header/Footer. Il tema registra
+  tutte le location (header, footer, single, archive).
+- Elementor gratuito: installa il plugin "Elementor Header & Footer Builder"
+  e crea header/footer da Aspetto > Elementor Header & Footer Builder.
+- Nessuno dei due: viene usato l'header/footer del tema.
+
+SHORTCODE UTILI IN ELEMENTOR
+[iride_hero]         la sezione ottotipo della home
+[iride_cart_button]  pulsante carrello con contatore (apre il carrello laterale)
+
+PAGINE ELEMENTOR A TUTTA LARGHEZZA
+Modello pagina "Tela intera (Elementor)".
+
+RIMUOVERE LA DEMO
+Aspetto > Demo Iride > "Rimuovi prodotti demo" (cancella solo i prodotti demo).
+
+Font Bricolage Grotesque incluso nel tema (nessuna chiamata a Google Fonts, ok GDPR).

@@ -1,0 +1,170 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/** Valori predefiniti delle opzioni del tema */
+function iride_defaults() {
+	return array(
+		'iride_accent'        => '#2340E8',
+		'iride_hero_title'    => 'Vedi meglio. Fatti vedere di più.',
+		'iride_hero_text'     => 'Montature in acetato fatte a mano, con lenti graduate incluse e spedizione in 7 giorni.',
+		'iride_hero_button'   => 'Scopri le montature',
+		'iride_footer_text'   => '© Iride Occhiali. Prova a casa gratuita, reso entro 30 giorni.',
+		'iride_perks'         => "Lenti graduate antiriflesso incluse\nSpedizione gratuita in 7 giorni\nReso entro 30 giorni",
+		'iride_per_page'      => 12,
+		'iride_columns'       => 4,
+		'iride_header_id'     => 0,
+		'iride_footer_id'     => 0,
+		'iride_sticky_header' => 1,
+		'iride_filters_on'    => 1,
+		'iride_f_cats'        => 1,
+		'iride_f_price'       => 1,
+		'iride_f_sale'        => 1,
+		'iride_f_stock'       => 1,
+		'iride_f_attrs'       => array(),
+		'iride_loop_images'   => 'hover',
+		'iride_loop_max'      => 4,
+	);
+}
+
+/** Legge un'opzione: pagina Iride > Personalizzatore (compatibilità) > predefinito */
+function iride_opt( $key ) {
+	static $o = null;
+	if ( null === $o ) $o = (array) get_option( 'iride_options', array() );
+	$d = iride_defaults();
+	if ( array_key_exists( $key, $o ) ) return $o[ $key ];
+	return get_theme_mod( $key, isset( $d[ $key ] ) ? $d[ $key ] : '' );
+}
+
+function iride_sanitize_options( $in ) {
+	$in  = is_array( $in ) ? $in : array();
+	$out = array();
+	foreach ( array( 'iride_hero_title', 'iride_hero_button' ) as $k ) $out[ $k ] = sanitize_text_field( $in[ $k ] ?? '' );
+	foreach ( array( 'iride_hero_text', 'iride_perks' ) as $k ) $out[ $k ] = sanitize_textarea_field( $in[ $k ] ?? '' );
+	$out['iride_footer_text'] = wp_kses_post( $in['iride_footer_text'] ?? '' );
+	$out['iride_accent']      = sanitize_hex_color( $in['iride_accent'] ?? '' ) ?: '#2340E8';
+	$out['iride_per_page']    = max( 1, min( 60, (int) ( $in['iride_per_page'] ?? 12 ) ) );
+	$out['iride_columns']     = max( 2, min( 5, (int) ( $in['iride_columns'] ?? 4 ) ) );
+	$out['iride_loop_max']    = max( 2, min( 8, (int) ( $in['iride_loop_max'] ?? 4 ) ) );
+	$out['iride_header_id']   = absint( $in['iride_header_id'] ?? 0 );
+	$out['iride_footer_id']   = absint( $in['iride_footer_id'] ?? 0 );
+	foreach ( array( 'iride_sticky_header', 'iride_filters_on', 'iride_f_cats', 'iride_f_price', 'iride_f_sale', 'iride_f_stock' ) as $k ) {
+		$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
+	}
+	$mode = $in['iride_loop_images'] ?? 'hover';
+	$out['iride_loop_images'] = in_array( $mode, array( 'none', 'hover', 'slider' ), true ) ? $mode : 'hover';
+	$out['iride_f_attrs'] = array();
+	foreach ( (array) ( $in['iride_f_attrs'] ?? array() ) as $t ) {
+		$t = sanitize_key( $t );
+		if ( 0 === strpos( $t, 'pa_' ) ) $out['iride_f_attrs'][] = $t;
+	}
+	return $out;
+}
+
+add_action( 'admin_init', function () {
+	register_setting( 'iride_group', 'iride_options', array( 'sanitize_callback' => 'iride_sanitize_options' ) );
+} );
+
+add_action( 'admin_menu', function () {
+	add_menu_page( __( 'Iride', 'iride' ), __( 'Iride', 'iride' ), 'manage_options', 'iride-settings', 'iride_settings_page', 'dashicons-visibility', 58 );
+	add_submenu_page( 'iride-settings', __( 'Impostazioni', 'iride' ), __( 'Impostazioni', 'iride' ), 'manage_options', 'iride-settings', 'iride_settings_page' );
+}, 9 );
+
+function iride_template_select( $name, $current ) {
+	$posts = get_posts( array( 'post_type' => 'iride_template', 'post_status' => 'publish', 'numberposts' => 100, 'orderby' => 'title', 'order' => 'ASC' ) );
+	echo '<select name="iride_options[' . esc_attr( $name ) . ']"><option value="0">' . esc_html__( '— Predefinito del tema —', 'iride' ) . '</option>';
+	foreach ( $posts as $p ) {
+		echo '<option value="' . (int) $p->ID . '"' . selected( (int) $current, $p->ID, false ) . '>' . esc_html( $p->post_title ?: '#' . $p->ID ) . '</option>';
+	}
+	echo '</select>';
+	if ( $current && class_exists( '\Elementor\Plugin' ) ) {
+		echo ' <a class="button" href="' . esc_url( admin_url( 'post.php?post=' . (int) $current . '&action=elementor' ) ) . '">' . esc_html__( 'Modifica con Elementor', 'iride' ) . '</a>';
+	}
+}
+
+function iride_settings_page() {
+	if ( ! current_user_can( 'manage_options' ) ) return;
+	$o   = function ( $k ) { return iride_opt( $k ); };
+	$chk = function ( $k ) use ( $o ) { return checked( (int) $o( $k ), 1, false ); };
+	$tabs = array( 'gen' => __( 'Generale', 'iride' ), 'hf' => __( 'Header e Footer', 'iride' ), 'flt' => __( 'Filtri', 'iride' ), 'prd' => __( 'Prodotti', 'iride' ) );
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Impostazioni Iride', 'iride' ); ?></h1>
+		<?php settings_errors(); ?>
+		<h2 class="nav-tab-wrapper">
+			<?php foreach ( $tabs as $id => $label ) echo '<a href="#' . esc_attr( $id ) . '" class="nav-tab" data-tab="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</a>'; ?>
+		</h2>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'iride_group' ); ?>
+
+			<table class="form-table" data-pane="gen">
+				<tr><th><?php esc_html_e( 'Colore accento', 'iride' ); ?></th><td><input type="color" name="iride_options[iride_accent]" value="<?php echo esc_attr( $o( 'iride_accent' ) ); ?>"></td></tr>
+				<tr><th><?php esc_html_e( 'Titolo hero', 'iride' ); ?></th><td><input class="large-text" name="iride_options[iride_hero_title]" value="<?php echo esc_attr( $o( 'iride_hero_title' ) ); ?>"></td></tr>
+				<tr><th><?php esc_html_e( 'Testo hero', 'iride' ); ?></th><td><textarea class="large-text" rows="3" name="iride_options[iride_hero_text]"><?php echo esc_textarea( $o( 'iride_hero_text' ) ); ?></textarea></td></tr>
+				<tr><th><?php esc_html_e( 'Pulsante hero', 'iride' ); ?></th><td><input class="regular-text" name="iride_options[iride_hero_button]" value="<?php echo esc_attr( $o( 'iride_hero_button' ) ); ?>"></td></tr>
+				<tr><th><?php esc_html_e( 'Testo footer predefinito', 'iride' ); ?></th><td><textarea class="large-text" rows="3" name="iride_options[iride_footer_text]"><?php echo esc_textarea( $o( 'iride_footer_text' ) ); ?></textarea></td></tr>
+				<tr><th><?php esc_html_e( 'Vantaggi in scheda prodotto', 'iride' ); ?></th><td><textarea class="large-text" rows="4" name="iride_options[iride_perks]"><?php echo esc_textarea( $o( 'iride_perks' ) ); ?></textarea><p class="description"><?php esc_html_e( 'Uno per riga.', 'iride' ); ?></p></td></tr>
+			</table>
+
+			<table class="form-table" data-pane="hf">
+				<tr><th colspan="2">
+					<?php if ( ! class_exists( '\Elementor\Plugin' ) ) : ?>
+						<p class="notice notice-warning inline" style="padding:10px"><?php esc_html_e( 'Per modificare header e footer serve il plugin Elementor (gratuito). Senza Elementor viene usato il header/footer predefinito.', 'iride' ); ?></p>
+					<?php endif; ?>
+					<p class="description"><?php esc_html_e( 'Crea uno o più modelli, modificali con Elementor e scegli quale usare come header e come footer.', 'iride' ); ?></p>
+					<p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=iride_template' ) ); ?>"><?php esc_html_e( 'Crea nuovo header/footer', 'iride' ); ?></a>
+					<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=iride_template' ) ); ?>"><?php esc_html_e( 'Tutti i modelli', 'iride' ); ?></a></p>
+				</th></tr>
+				<tr><th><?php esc_html_e( 'Header', 'iride' ); ?></th><td><?php iride_template_select( 'iride_header_id', $o( 'iride_header_id' ) ); ?></td></tr>
+				<tr><th><?php esc_html_e( 'Footer', 'iride' ); ?></th><td><?php iride_template_select( 'iride_footer_id', $o( 'iride_footer_id' ) ); ?></td></tr>
+				<tr><th><?php esc_html_e( 'Header fisso in alto', 'iride' ); ?></th><td><label><input type="checkbox" name="iride_options[iride_sticky_header]" value="1" <?php echo $chk( 'iride_sticky_header' ); ?>> <?php esc_html_e( 'Resta visibile durante lo scroll', 'iride' ); ?></label></td></tr>
+			</table>
+
+			<table class="form-table" data-pane="flt">
+				<tr><th><?php esc_html_e( 'Filtri nello shop', 'iride' ); ?></th><td><label><input type="checkbox" name="iride_options[iride_filters_on]" value="1" <?php echo $chk( 'iride_filters_on' ); ?>> <?php esc_html_e( 'Mostra il pannello filtri', 'iride' ); ?></label></td></tr>
+				<tr><th><?php esc_html_e( 'Filtri attivi', 'iride' ); ?></th><td>
+					<label><input type="checkbox" name="iride_options[iride_f_cats]" value="1" <?php echo $chk( 'iride_f_cats' ); ?>> <?php esc_html_e( 'Categorie', 'iride' ); ?></label><br>
+					<label><input type="checkbox" name="iride_options[iride_f_price]" value="1" <?php echo $chk( 'iride_f_price' ); ?>> <?php esc_html_e( 'Prezzo (min/max)', 'iride' ); ?></label><br>
+					<label><input type="checkbox" name="iride_options[iride_f_sale]" value="1" <?php echo $chk( 'iride_f_sale' ); ?>> <?php esc_html_e( 'Solo in offerta', 'iride' ); ?></label><br>
+					<label><input type="checkbox" name="iride_options[iride_f_stock]" value="1" <?php echo $chk( 'iride_f_stock' ); ?>> <?php esc_html_e( 'Solo disponibili', 'iride' ); ?></label>
+				</td></tr>
+				<tr><th><?php esc_html_e( 'Attributi (colore, forma, materiale…)', 'iride' ); ?></th><td>
+					<?php
+					$attrs = function_exists( 'wc_get_attribute_taxonomies' ) ? wc_get_attribute_taxonomies() : array();
+					$sel   = (array) $o( 'iride_f_attrs' );
+					if ( $attrs ) {
+						foreach ( $attrs as $a ) {
+							$tax = 'pa_' . $a->attribute_name;
+							echo '<label><input type="checkbox" name="iride_options[iride_f_attrs][]" value="' . esc_attr( $tax ) . '"' . checked( in_array( $tax, $sel, true ), true, false ) . '> ' . esc_html( $a->attribute_label ) . '</label><br>';
+						}
+					} else {
+						echo '<p class="description">' . esc_html__( 'Nessun attributo. Creali in Prodotti > Attributi, poi assegnali ai prodotti.', 'iride' ) . '</p>';
+					}
+					?>
+				</td></tr>
+			</table>
+
+			<table class="form-table" data-pane="prd">
+				<tr><th><?php esc_html_e( 'Prodotti per pagina', 'iride' ); ?></th><td><input type="number" min="1" max="60" name="iride_options[iride_per_page]" value="<?php echo (int) $o( 'iride_per_page' ); ?>"></td></tr>
+				<tr><th><?php esc_html_e( 'Colonne', 'iride' ); ?></th><td><input type="number" min="2" max="5" name="iride_options[iride_columns]" value="<?php echo (int) $o( 'iride_columns' ); ?>"></td></tr>
+				<tr><th><?php esc_html_e( 'Più foto negli elenchi', 'iride' ); ?></th><td>
+					<select name="iride_options[iride_loop_images]">
+						<?php foreach ( array( 'none' => __( 'Solo foto principale', 'iride' ), 'hover' => __( 'Seconda foto al passaggio del mouse', 'iride' ), 'slider' => __( 'Scorrimento con swipe di tutte le foto', 'iride' ) ) as $v => $l ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $o( 'iride_loop_images' ), $v, false ) . '>' . esc_html( $l ) . '</option>'; ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'Le foto extra si caricano dalla "Galleria prodotto" nella scheda del prodotto.', 'iride' ); ?></p>
+				</td></tr>
+				<tr><th><?php esc_html_e( 'Numero massimo di foto negli elenchi', 'iride' ); ?></th><td><input type="number" min="2" max="8" name="iride_options[iride_loop_max]" value="<?php echo (int) $o( 'iride_loop_max' ); ?>"></td></tr>
+			</table>
+
+			<?php submit_button(); ?>
+		</form>
+	</div>
+	<script>
+	(function(){
+		var tabs=document.querySelectorAll('.nav-tab'),panes=document.querySelectorAll('[data-pane]');
+		function show(id){tabs.forEach(function(t){t.classList.toggle('nav-tab-active',t.dataset.tab===id);});panes.forEach(function(p){p.style.display=p.dataset.pane===id?'':'none';});}
+		tabs.forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();history.replaceState(null,'','#'+t.dataset.tab);show(t.dataset.tab);});});
+		var h=location.hash.slice(1);show(document.querySelector('[data-tab="'+h+'"]')?h:'gen');
+	})();
+	</script>
+	<?php
+}

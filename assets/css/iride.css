@@ -14,13 +14,17 @@ a{color:inherit}img{max-width:100%;height:auto}
 .admin-bar .site-header{top:32px}
 .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:70px}
 .site-logo{font-weight:800;font-size:1.6rem;letter-spacing:-.03em;text-decoration:none}
-.site-logo img{max-height:44px;width:auto}
+.site-logo img,.custom-logo{max-height:var(--logo-h,44px);width:auto}
 .main-nav ul{list-style:none;display:flex;gap:26px;margin:0;padding:0}
 .main-nav a{text-decoration:none}.main-nav a:hover{color:var(--acc)}
 .header-actions{display:flex;gap:10px;align-items:center}
 .menu-toggle{display:none;width:44px;height:44px;padding:0;border:1.5px solid var(--ink);border-radius:99px;background:none;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .menu-toggle span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px}
 .nav-overlay,.nav-close{display:none}
+.cart-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--ink);border-radius:99px;color:var(--ink);text-decoration:none}
+.cart-btn:hover{border-color:var(--acc);color:var(--acc)}
+.cart-btn .iride-cart-count{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--acc);color:#fff;font-size:.75rem;font-weight:700;line-height:20px;text-align:center}
+.cart-btn .iride-cart-count[data-n="0"]{display:none}
 @media(max-width:860px){.menu-toggle{display:inline-flex}
 .main-nav{display:block;position:fixed;top:0;bottom:0;right:0;width:min(320px,85vw);z-index:120;background:var(--bg);padding:72px 24px 24px;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .28s,visibility 0s .28s;box-shadow:0 0 40px rgba(21,19,28,.18);text-align:left}
 body.iride-menu-left .main-nav{right:auto;left:0;transform:translateX(-100%)}
@@ -53,6 +57,9 @@ body.iride-menu-left .nav-close{right:auto;left:16px}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px;padding:0;list-style:none}
 .chips a{border:1px solid var(--line);border-radius:99px;padding:7px 15px;text-decoration:none;display:inline-block}
 .chips a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button{border:1px solid var(--line);border-radius:99px;padding:7px 15px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.woocommerce ul.products li.product[hidden]{display:none!important}
 .site-main{padding:48px 0 80px}
 /* pannello filtri */
 .iride-filters{margin:0 0 28px}

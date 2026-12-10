@@ -37,11 +37,42 @@ function iride_hero_html( $args = array() ) {
 }
 add_shortcode( 'iride_hero', 'iride_hero_html' );
 
+/** Logo scelto nelle impostazioni; in alternativa logo del tema o nome del sito. Anche shortcode [iride_logo] */
+function iride_logo_html() {
+	$id   = (int) iride_opt( 'iride_logo' );
+	$home = esc_url( home_url( '/' ) );
+	if ( $id && wp_attachment_is_image( $id ) ) {
+		return '<a class="site-logo" href="' . $home . '">' . wp_get_attachment_image( $id, 'full', false, array( 'alt' => get_bloginfo( 'name' ), 'loading' => 'eager', 'decoding' => 'async' ) ) . '</a>';
+	}
+	if ( has_custom_logo() ) return get_custom_logo();
+	return '<a class="site-logo" href="' . $home . '">' . esc_html( get_bloginfo( 'name' ) ) . '</a>';
+}
+add_shortcode( 'iride_logo', 'iride_logo_html' );
+
+/** Filtri per collezione (categorie principali) da mettere sopra una griglia prodotti; $slugs = elenco facoltativo separato da virgole */
+function iride_collection_filters( $slugs = '' ) {
+	if ( ! taxonomy_exists( 'product_cat' ) ) return '';
+	$args  = array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => get_option( 'default_product_cat' ) );
+	$slugs = array_filter( array_map( 'sanitize_title', explode( ',', (string) $slugs ) ) );
+	if ( $slugs ) $args['slug'] = $slugs;
+	$terms = get_terms( $args );
+	if ( is_wp_error( $terms ) || count( $terms ) < 1 ) return '';
+	$html = '<ul class="chips iride-collection-filter"><li><button type="button" class="on" data-filter="*">' . esc_html__( 'Tutti', 'iride' ) . '</button></li>';
+	foreach ( $terms as $t ) {
+		$html .= '<li><button type="button" data-filter="' . esc_attr( $t->slug ) . '">' . esc_html( $t->name ) . '</button></li>';
+	}
+	return $html . '</ul>';
+}
+
 function iride_cart_count() {
 	return ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
 }
 
-/** Shortcode [iride_cart_button] per inserire il pulsante carrello in un header fatto con Elementor */
+/** Shortcode [iride_cart_button]: icona carrello con contatore; si nasconde da Iride > Impostazioni */
 add_shortcode( 'iride_cart_button', function () {
-	return '<a href="' . esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '#' ) . '" class="btn-line js-open-cart">' . esc_html__( 'Carrello', 'iride' ) . ' (<span class="iride-cart-count">' . iride_cart_count() . '</span>)</a>';
+	if ( ! iride_opt( 'iride_show_cart' ) ) return '';
+	$n = iride_cart_count();
+	return '<a href="' . esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '#' ) . '" class="cart-btn js-open-cart" aria-label="' . esc_attr__( 'Carrello', 'iride' ) . '">'
+		. '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L19.5 8H6.1"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/></svg>'
+		. '<span class="iride-cart-count" data-n="' . (int) $n . '">' . (int) $n . '</span></a>';
 } );

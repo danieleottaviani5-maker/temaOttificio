@@ -17,9 +17,7 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 } else { ?>
 <header class="site-header">
 	<div class="wrap">
-		<?php if ( has_custom_logo() ) { the_custom_logo(); } else { ?>
-			<a class="site-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
-		<?php } ?>
+		<?php echo iride_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<nav class="main-nav" aria-label="<?php esc_attr_e( 'Menu principale', 'iride' ); ?>">
 			<?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'fallback_cb' => false, 'depth' => 1 ) ); ?>
 		</nav>

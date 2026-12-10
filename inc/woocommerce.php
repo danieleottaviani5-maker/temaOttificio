@@ -23,7 +23,7 @@ add_action( 'woocommerce_single_product_summary', function () {
 
 // Aggiorna contatore carrello via AJAX
 add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
-	$f['span.iride-cart-count'] = '<span class="iride-cart-count">' . iride_cart_count() . '</span>';
+	$f['span.iride-cart-count'] = '<span class="iride-cart-count" data-n="' . (int) iride_cart_count() . '">' . (int) iride_cart_count() . '</span>';
 	return $f;
 } );
 

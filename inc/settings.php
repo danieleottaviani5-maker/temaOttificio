@@ -16,6 +16,16 @@ function iride_defaults() {
 		'iride_footer_id'     => 0,
 		'iride_sticky_header' => 1,
 		'iride_menu_side'     => 'right',
+		'iride_show_cart'     => 1,
+		'iride_logo'          => 0,
+		'iride_logo_height'   => 44,
+		'iride_c_bg'          => '#F3F4F7',
+		'iride_c_ink'         => '#15131C',
+		'iride_c_mute'        => '#6B6878',
+		'iride_c_line'        => '#D9DCE6',
+		'iride_c_card'        => '#FFFFFF',
+		'iride_font'          => 'bricolage',
+		'iride_font_google'   => '',
 		'iride_filters_on'    => 1,
 		'iride_f_cats'        => 1,
 		'iride_f_price'       => 1,
@@ -48,12 +58,22 @@ function iride_sanitize_options( $in ) {
 	$out['iride_loop_max']    = max( 2, min( 8, (int) ( $in['iride_loop_max'] ?? 4 ) ) );
 	$out['iride_header_id']   = absint( $in['iride_header_id'] ?? 0 );
 	$out['iride_footer_id']   = absint( $in['iride_footer_id'] ?? 0 );
-	foreach ( array( 'iride_sticky_header', 'iride_filters_on', 'iride_f_cats', 'iride_f_price', 'iride_f_sale', 'iride_f_stock' ) as $k ) {
+	foreach ( array( 'iride_sticky_header', 'iride_show_cart', 'iride_filters_on', 'iride_f_cats', 'iride_f_price', 'iride_f_sale', 'iride_f_stock' ) as $k ) {
 		$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 	}
 	$mode = $in['iride_loop_images'] ?? 'hover';
 	$out['iride_loop_images'] = in_array( $mode, array( 'none', 'hover', 'slider' ), true ) ? $mode : 'hover';
 	$out['iride_menu_side']   = ( $in['iride_menu_side'] ?? '' ) === 'left' ? 'left' : 'right';
+	$logo = absint( $in['iride_logo'] ?? 0 );
+	$out['iride_logo']        = ( $logo && wp_attachment_is_image( $logo ) ) ? $logo : 0;
+	$out['iride_logo_height'] = max( 20, min( 140, (int) ( $in['iride_logo_height'] ?? 44 ) ) );
+	$def = iride_defaults();
+	foreach ( array( 'iride_c_bg', 'iride_c_ink', 'iride_c_mute', 'iride_c_line', 'iride_c_card' ) as $k ) {
+		$out[ $k ] = sanitize_hex_color( $in[ $k ] ?? '' ) ?: $def[ $k ];
+	}
+	$font = $in['iride_font'] ?? 'bricolage';
+	$out['iride_font']        = in_array( $font, array( 'bricolage', 'system', 'serif', 'modern' ), true ) ? $font : 'bricolage';
+	$out['iride_font_google'] = trim( preg_replace( '/[^A-Za-z0-9 ]/', '', (string) ( $in['iride_font_google'] ?? '' ) ) );
 	$out['iride_f_attrs'] = array();
 	foreach ( (array) ( $in['iride_f_attrs'] ?? array() ) as $t ) {
 		$t = sanitize_key( $t );
@@ -61,6 +81,35 @@ function iride_sanitize_options( $in ) {
 	}
 	return $out;
 }
+
+/** Nome del font Google scelto (vuoto se non usato) */
+function iride_google_font() {
+	return trim( preg_replace( '/[^A-Za-z0-9 ]/', '', (string) iride_opt( 'iride_font_google' ) ) );
+}
+
+/** CSS dinamico: colori, altezza logo e font scelti nelle impostazioni */
+function iride_theme_css() {
+	$def  = iride_defaults();
+	$vars = array( 'acc' => 'iride_accent', 'bg' => 'iride_c_bg', 'ink' => 'iride_c_ink', 'mute' => 'iride_c_mute', 'line' => 'iride_c_line', 'card' => 'iride_c_card' );
+	$css  = ':root{';
+	foreach ( $vars as $v => $k ) {
+		$css .= '--' . $v . ':' . ( sanitize_hex_color( iride_opt( $k ) ) ?: $def[ $k ] ) . ';';
+	}
+	$css .= '--logo-h:' . (int) iride_opt( 'iride_logo_height' ) . 'px}';
+	$stacks = array(
+		'bricolage' => '"Bricolage",system-ui,sans-serif',
+		'system'    => 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+		'serif'     => 'Georgia,"Times New Roman",serif',
+		'modern'    => '"Helvetica Neue",Helvetica,Arial,sans-serif',
+	);
+	$g     = iride_google_font();
+	$stack = $g ? '"' . $g . '",system-ui,sans-serif' : ( $stacks[ iride_opt( 'iride_font' ) ] ?? $stacks['bricolage'] );
+	return $css . 'body{font-family:' . $stack . '}';
+}
+
+add_action( 'admin_enqueue_scripts', function ( $hook ) {
+	if ( 'toplevel_page_iride-settings' === $hook ) wp_enqueue_media();
+} );
 
 add_action( 'admin_init', function () {
 	register_setting( 'iride_group', 'iride_options', array( 'sanitize_callback' => 'iride_sanitize_options' ) );
@@ -87,7 +136,7 @@ function iride_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) return;
 	$o   = function ( $k ) { return iride_opt( $k ); };
 	$chk = function ( $k ) use ( $o ) { return checked( (int) $o( $k ), 1, false ); };
-	$tabs = array( 'gen' => __( 'Generale', 'iride' ), 'hf' => __( 'Header e Footer', 'iride' ), 'flt' => __( 'Filtri', 'iride' ), 'prd' => __( 'Prodotti', 'iride' ) );
+	$tabs = array( 'gen' => __( 'Generale', 'iride' ), 'asp' => __( 'Aspetto', 'iride' ), 'hf' => __( 'Header e Footer', 'iride' ), 'flt' => __( 'Filtri', 'iride' ), 'prd' => __( 'Prodotti', 'iride' ) );
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Impostazioni Iride', 'iride' ); ?></h1>
@@ -107,6 +156,27 @@ function iride_settings_page() {
 				<tr><th><?php esc_html_e( 'Vantaggi in scheda prodotto', 'iride' ); ?></th><td><textarea class="large-text" rows="4" name="iride_options[iride_perks]"><?php echo esc_textarea( $o( 'iride_perks' ) ); ?></textarea><p class="description"><?php esc_html_e( 'Uno per riga.', 'iride' ); ?></p></td></tr>
 			</table>
 
+			<table class="form-table" data-pane="asp">
+				<tr><th><?php esc_html_e( 'Logo', 'iride' ); ?></th><td>
+					<?php $logo_id = (int) $o( 'iride_logo' ); $logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : ''; ?>
+					<input type="hidden" id="iride-logo-id" name="iride_options[iride_logo]" value="<?php echo $logo_id; ?>">
+					<img id="iride-logo-prev" src="<?php echo esc_url( $logo_url ); ?>" alt="" style="max-height:60px;display:<?php echo $logo_url ? 'block' : 'none'; ?>;margin-bottom:8px;background:#fff;padding:6px;border:1px solid #ccd0d4">
+					<button type="button" class="button" id="iride-logo-pick"><?php esc_html_e( 'Scegli logo', 'iride' ); ?></button>
+					<button type="button" class="button" id="iride-logo-clear"><?php esc_html_e( 'Rimuovi', 'iride' ); ?></button>
+					<p class="description"><?php esc_html_e( 'Se vuoto, viene mostrato il nome del sito.', 'iride' ); ?></p>
+				</td></tr>
+				<tr><th><?php esc_html_e( 'Altezza logo (px)', 'iride' ); ?></th><td><input type="number" min="20" max="140" name="iride_options[iride_logo_height]" value="<?php echo (int) $o( 'iride_logo_height' ); ?>"></td></tr>
+				<?php foreach ( array( 'iride_accent' => __( 'Colore principale (pulsanti, link)', 'iride' ), 'iride_c_bg' => __( 'Sfondo del sito', 'iride' ), 'iride_c_card' => __( 'Sfondo schede e pannelli', 'iride' ), 'iride_c_ink' => __( 'Colore del testo', 'iride' ), 'iride_c_mute' => __( 'Testo secondario', 'iride' ), 'iride_c_line' => __( 'Bordi e linee', 'iride' ) ) as $ck => $cl ) : ?>
+				<tr><th><?php echo esc_html( $cl ); ?></th><td><input type="color" name="iride_options[<?php echo esc_attr( $ck ); ?>]" value="<?php echo esc_attr( $o( $ck ) ); ?>"></td></tr>
+				<?php endforeach; ?>
+				<tr><th><?php esc_html_e( 'Font', 'iride' ); ?></th><td>
+					<select name="iride_options[iride_font]">
+						<?php foreach ( array( 'bricolage' => __( 'Bricolage (predefinito del tema)', 'iride' ), 'system' => __( 'Di sistema (il più veloce)', 'iride' ), 'serif' => __( 'Serif elegante (Georgia)', 'iride' ), 'modern' => __( 'Moderno (Helvetica/Arial)', 'iride' ) ) as $v => $l ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $o( 'iride_font' ), $v, false ) . '>' . esc_html( $l ) . '</option>'; ?>
+					</select>
+				</td></tr>
+				<tr><th><?php esc_html_e( 'Font Google (facoltativo)', 'iride' ); ?></th><td><input class="regular-text" name="iride_options[iride_font_google]" value="<?php echo esc_attr( $o( 'iride_font_google' ) ); ?>" placeholder="Es. Montserrat, Poppins, Playfair Display"><p class="description"><?php esc_html_e( 'Se compilato, ha la precedenza sul font scelto sopra. Viene caricato da Google Fonts (pesi 400 e 700): verifica che il nome sia esatto.', 'iride' ); ?></p></td></tr>
+			</table>
+
 			<table class="form-table" data-pane="hf">
 				<tr><th colspan="2">
 					<?php if ( ! class_exists( '\Elementor\Plugin' ) ) : ?>
@@ -119,6 +189,7 @@ function iride_settings_page() {
 				<tr><th><?php esc_html_e( 'Header', 'iride' ); ?></th><td><?php iride_template_select( 'iride_header_id', $o( 'iride_header_id' ) ); ?></td></tr>
 				<tr><th><?php esc_html_e( 'Footer', 'iride' ); ?></th><td><?php iride_template_select( 'iride_footer_id', $o( 'iride_footer_id' ) ); ?></td></tr>
 				<tr><th><?php esc_html_e( 'Menu mobile', 'iride' ); ?></th><td><select name="iride_options[iride_menu_side]"><option value="right"<?php selected( $o( 'iride_menu_side' ), 'right' ); ?>><?php esc_html_e( 'Si apre da destra', 'iride' ); ?></option><option value="left"<?php selected( $o( 'iride_menu_side' ), 'left' ); ?>><?php esc_html_e( 'Si apre da sinistra', 'iride' ); ?></option></select></td></tr>
+				<tr><th><?php esc_html_e( 'Icona carrello', 'iride' ); ?></th><td><label><input type="checkbox" name="iride_options[iride_show_cart]" value="1" <?php echo $chk( 'iride_show_cart' ); ?>> <?php esc_html_e( 'Mostra l\'icona del carrello nell\'header', 'iride' ); ?></label></td></tr>
 				<tr><th><?php esc_html_e( 'Header fisso in alto', 'iride' ); ?></th><td><label><input type="checkbox" name="iride_options[iride_sticky_header]" value="1" <?php echo $chk( 'iride_sticky_header' ); ?>> <?php esc_html_e( 'Resta visibile durante lo scroll', 'iride' ); ?></label></td></tr>
 			</table>
 
@@ -147,6 +218,7 @@ function iride_settings_page() {
 			</table>
 
 			<table class="form-table" data-pane="prd">
+				<tr><th><?php esc_html_e( 'Collezioni', 'iride' ); ?></th><td><a class="button" href="<?php echo esc_url( admin_url( 'edit-tags.php?taxonomy=product_cat&post_type=product' ) ); ?>"><?php esc_html_e( 'Gestisci collezioni (categorie)', 'iride' ); ?></a><p class="description"><?php esc_html_e( 'Crea qui le collezioni (es. Sole, Vista) come categorie principali e assegnale ai prodotti. Compaiono come filtri nello shop e, con il blocco Iride Prodotti, anche in homepage.', 'iride' ); ?></p></td></tr>
 				<tr><th><?php esc_html_e( 'Prodotti per pagina', 'iride' ); ?></th><td><input type="number" min="1" max="60" name="iride_options[iride_per_page]" value="<?php echo (int) $o( 'iride_per_page' ); ?>"></td></tr>
 				<tr><th><?php esc_html_e( 'Colonne', 'iride' ); ?></th><td><input type="number" min="2" max="5" name="iride_options[iride_columns]" value="<?php echo (int) $o( 'iride_columns' ); ?>"></td></tr>
 				<tr><th><?php esc_html_e( 'Più foto negli elenchi', 'iride' ); ?></th><td>
@@ -167,6 +239,11 @@ function iride_settings_page() {
 		function show(id){tabs.forEach(function(t){t.classList.toggle('nav-tab-active',t.dataset.tab===id);});panes.forEach(function(p){p.style.display=p.dataset.pane===id?'':'none';});}
 		tabs.forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();history.replaceState(null,'','#'+t.dataset.tab);show(t.dataset.tab);});});
 		var h=location.hash.slice(1);show(document.querySelector('[data-tab="'+h+'"]')?h:'gen');
+		var pick=document.getElementById('iride-logo-pick'),inp=document.getElementById('iride-logo-id'),prev=document.getElementById('iride-logo-prev'),clr=document.getElementById('iride-logo-clear');
+		if(pick&&window.wp&&wp.media){var fr;
+			pick.addEventListener('click',function(e){e.preventDefault();fr=fr||wp.media({title:'Logo',multiple:false,library:{type:'image'}});fr.off('select').on('select',function(){var a=fr.state().get('selection').first().toJSON();inp.value=a.id;prev.src=a.url;prev.style.display='block';});fr.open();});
+			clr.addEventListener('click',function(){inp.value=0;prev.style.display='none';});
+		}
 	})();
 	</script>
 	<?php

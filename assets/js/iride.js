@@ -26,6 +26,17 @@
     }
     new IntersectionObserver(function(en){var v=en[0].isIntersecting;if(v&&!visible){visible=true;requestAnimationFrame(auto);}else if(!v)visible=false;}).observe(hero);
   });
+  /* Filtri per collezione (homepage e blocchi prodotti) */
+  document.querySelectorAll('.iride-collection-filter').forEach(function(bar){
+    var scope=bar.closest('.section')||bar.parentNode,grid=scope.querySelector('ul.products');
+    if(!grid)return;
+    bar.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-filter]');if(!b)return;
+      bar.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+      var f=b.dataset.filter;
+      grid.querySelectorAll('li.product').forEach(function(li){li.hidden=!(f==='*'||li.classList.contains('product_cat-'+f));});
+    });
+  });
   /* Filtri: applica automaticamente su desktop */
   var ff=document.querySelector('.iride-filters form');
   if(ff&&fine)ff.addEventListener('change',function(){ff.submit();});

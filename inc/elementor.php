@@ -29,6 +29,7 @@ add_action( 'elementor/widgets/register', function ( $widgets ) {
 	$widgets->register( new Iride_Widget_Hero() );
 	$widgets->register( new Iride_Widget_Menu() );
 	$widgets->register( new Iride_Widget_Cart() );
+	$widgets->register( new Iride_Widget_Logo() );
 	if ( class_exists( 'WooCommerce' ) ) {
 		$widgets->register( new Iride_Widget_Products() );
 	}
@@ -48,7 +49,7 @@ function iride_seed_home_layout( $id ) {
 	};
 	$data = array( $section( 'iride_hero' ) );
 	if ( class_exists( 'WooCommerce' ) ) {
-		$data[] = $section( 'iride_products', array( 'heading' => 'Le montature', 'limit' => 8, 'columns' => 4, 'show_link' => 'yes' ) );
+		$data[] = $section( 'iride_products', array( 'heading' => 'Le montature', 'limit' => 12, 'columns' => 4, 'show_link' => 'yes', 'filters' => 'yes' ) );
 	}
 	update_post_meta( $id, '_elementor_edit_mode', 'builder' );
 	update_post_meta( $id, '_elementor_template_type', 'wp-page' );
@@ -56,15 +57,29 @@ function iride_seed_home_layout( $id ) {
 	update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( $data ) ) );
 }
 
+/** True se il layout Elementor non contiene nulla di utile (solo contenitori o testi vuoti) */
+function iride_elementor_is_blank( $data ) {
+	$arr = is_string( $data ) ? json_decode( $data, true ) : $data;
+	if ( ! is_array( $arr ) || ! $arr ) return true;
+	$walk = function ( $els ) use ( &$walk ) {
+		foreach ( $els as $e ) {
+			if ( 'widget' === ( $e['elType'] ?? '' ) && ( 'text-editor' !== ( $e['widgetType'] ?? '' ) || array_filter( (array) ( $e['settings'] ?? array() ) ) ) ) return false;
+			if ( ! empty( $e['elements'] ) && ! $walk( $e['elements'] ) ) return false;
+		}
+		return true;
+	};
+	return $walk( $arr );
+}
+
 // Aprendo la homepage (o la "Pagina di esempio" se non c'è una homepage) vuota in Elementor trovi già hero e montature
 add_action( 'admin_action_elementor', function () {
 	$id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 	if ( ! $id || 'page' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) ) return;
 	$front  = (int) get_option( 'page_on_front' );
-	$sample = ! $front && 'sample-page' === get_post_field( 'post_name', $id );
+	$sample = ! $front && in_array( get_post_field( 'post_name', $id ), array( 'sample-page', 'pagina-di-esempio' ), true );
 	if ( $front !== $id && ! $sample ) return;
 	$data = get_post_meta( $id, '_elementor_data', true );
-	if ( empty( $data ) || false === strpos( (string) $data, 'widgetType' ) ) {
+	if ( iride_elementor_is_blank( $data ) ) {
 		iride_seed_home_layout( $id );
 		if ( $sample ) {
 			update_option( 'show_on_front', 'page' );
@@ -77,7 +92,7 @@ add_action( 'admin_action_elementor', function () {
 function iride_create_demo_home() {
 	$front = (int) get_option( 'page_on_front' );
 	if ( ! $front ) {
-		$sample = get_page_by_path( 'sample-page' );
+		$sample = get_page_by_path( 'sample-page' ) ?: get_page_by_path( 'pagina-di-esempio' );
 		if ( $sample ) {
 			$front = (int) $sample->ID;
 			update_option( 'show_on_front', 'page' );

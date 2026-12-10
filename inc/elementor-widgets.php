@@ -37,6 +37,8 @@ class Iride_Widget_Products extends Iride_Widget_Base {
 		$this->start_controls_section( 'content', array( 'label' => __( 'Prodotti', 'iride' ) ) );
 		$this->add_control( 'heading', array( 'label' => __( 'Titolo sezione', 'iride' ), 'type' => Controls_Manager::TEXT, 'default' => 'Le montature', 'label_block' => true ) );
 		$this->add_control( 'show_link', array( 'label' => __( 'Mostra "Vedi tutto lo shop"', 'iride' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ) );
+		$this->add_control( 'filters', array( 'label' => __( 'Filtri per collezione', 'iride' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ) );
+		$this->add_control( 'collections', array( 'label' => __( 'Collezioni da mostrare (slug separati da virgola, vuoto = tutte)', 'iride' ), 'type' => Controls_Manager::TEXT, 'condition' => array( 'filters' => 'yes' ) ) );
 		$this->add_control( 'limit', array( 'label' => __( 'Numero prodotti', 'iride' ), 'type' => Controls_Manager::NUMBER, 'default' => 8, 'min' => 1, 'max' => 48 ) );
 		$this->add_control( 'columns', array( 'label' => __( 'Colonne', 'iride' ), 'type' => Controls_Manager::NUMBER, 'default' => 4, 'min' => 1, 'max' => 6 ) );
 		$this->add_control( 'category', array( 'label' => __( 'Categoria (slug, facoltativo)', 'iride' ), 'type' => Controls_Manager::TEXT ) );
@@ -50,7 +52,7 @@ class Iride_Widget_Products extends Iride_Widget_Base {
 		echo '<div class="wrap section"><div class="section-head">';
 		if ( $s['heading'] ) echo '<h2>' . esc_html( $s['heading'] ) . '</h2>';
 		if ( 'yes' === $s['show_link'] ) echo '<a class="btn-line" href="' . esc_url( iride_shop_url() ) . '">' . esc_html__( 'Vedi tutto lo shop', 'iride' ) . '</a>';
-		echo '</div>' . do_shortcode( $sc ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '</div>' . ( 'yes' === ( $s['filters'] ?? '' ) ? iride_collection_filters( $s['collections'] ?? '' ) : '' ) . do_shortcode( $sc ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }
 
@@ -76,6 +78,18 @@ class Iride_Widget_Menu extends Iride_Widget_Base {
 		wp_nav_menu( $args );
 		echo '</nav>';
 		if ( 'yes' === $s['toggle'] ) echo '<button class="menu-toggle" aria-expanded="false" aria-label="' . esc_attr__( 'Apri menu', 'iride' ) . '"><span></span><span></span><span></span></button>';
+	}
+}
+
+class Iride_Widget_Logo extends Iride_Widget_Base {
+	public function get_name() { return 'iride_logo'; }
+	public function get_title() { return __( 'Iride Logo', 'iride' ); }
+	public function get_icon() { return 'eicon-site-logo'; }
+
+	protected function register_controls() {}
+
+	protected function render() {
+		echo iride_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }
 

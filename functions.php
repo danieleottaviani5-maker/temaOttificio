@@ -32,8 +32,11 @@ add_action( 'wp_enqueue_scripts', function () {
 	$uri = get_template_directory_uri();
 	wp_enqueue_style( 'iride', $uri . '/assets/css/iride.css', array(), IRIDE_VER );
 	wp_enqueue_script( 'iride', $uri . '/assets/js/iride.js', array(), IRIDE_VER, array( 'in_footer' => true, 'strategy' => 'defer' ) );
-	$css = ':root{--acc:' . sanitize_hex_color( iride_opt( 'iride_accent' ) ) . '}';
+	$css = iride_theme_css();
 	if ( ! iride_opt( 'iride_sticky_header' ) ) $css .= '.site-header{position:static}';
+	if ( $g = iride_google_font() ) {
+		wp_enqueue_style( 'iride-gfont', 'https://fonts.googleapis.com/css2?family=' . str_replace( ' ', '+', $g ) . ':wght@400;700&display=swap', array(), null );
+	}
 	wp_add_inline_style( 'iride', $css );
 } );
 

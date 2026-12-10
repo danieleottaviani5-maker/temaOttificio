@@ -37,6 +37,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_add_inline_style( 'iride', $css );
 } );
 
+// Lato di apertura del menu mobile
+add_filter( 'body_class', function ( $c ) {
+	$c[] = 'left' === iride_opt( 'iride_menu_side' ) ? 'iride-menu-left' : 'iride-menu-right';
+	return $c;
+} );
+
 // Precarica il font principale se presente
 add_action( 'wp_head', function () {
 	if ( file_exists( get_template_directory() . '/assets/fonts/bricolage-600.woff2' ) ) {

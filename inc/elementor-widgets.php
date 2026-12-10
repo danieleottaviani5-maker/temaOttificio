@@ -75,7 +75,7 @@ class Iride_Widget_Menu extends Iride_Widget_Base {
 		echo '<nav class="main-nav" aria-label="' . esc_attr__( 'Menu principale', 'iride' ) . '">';
 		wp_nav_menu( $args );
 		echo '</nav>';
-		if ( 'yes' === $s['toggle'] ) echo '<button class="btn-line menu-toggle" aria-expanded="false">' . esc_html__( 'Menu', 'iride' ) . '</button>';
+		if ( 'yes' === $s['toggle'] ) echo '<button class="menu-toggle" aria-expanded="false" aria-label="' . esc_attr__( 'Apri menu', 'iride' ) . '"><span></span><span></span><span></span></button>';
 	}
 }
 

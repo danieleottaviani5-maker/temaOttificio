@@ -27,7 +27,7 @@ if ( function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_loca
 			<?php if ( class_exists( 'WooCommerce' ) ) {
 				echo do_shortcode( '[iride_cart_button]' );
 			} ?>
-			<button class="btn-line menu-toggle" aria-expanded="false"><?php esc_html_e( 'Menu', 'iride' ); ?></button>
+			<button class="menu-toggle" aria-expanded="false" aria-label="<?php esc_attr_e( 'Apri menu', 'iride' ); ?>"><span></span><span></span><span></span></button>
 		</div>
 	</div>
 </header>

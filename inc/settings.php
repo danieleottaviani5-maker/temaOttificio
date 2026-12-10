@@ -15,6 +15,7 @@ function iride_defaults() {
 		'iride_header_id'     => 0,
 		'iride_footer_id'     => 0,
 		'iride_sticky_header' => 1,
+		'iride_menu_side'     => 'right',
 		'iride_filters_on'    => 1,
 		'iride_f_cats'        => 1,
 		'iride_f_price'       => 1,
@@ -52,6 +53,7 @@ function iride_sanitize_options( $in ) {
 	}
 	$mode = $in['iride_loop_images'] ?? 'hover';
 	$out['iride_loop_images'] = in_array( $mode, array( 'none', 'hover', 'slider' ), true ) ? $mode : 'hover';
+	$out['iride_menu_side']   = ( $in['iride_menu_side'] ?? '' ) === 'left' ? 'left' : 'right';
 	$out['iride_f_attrs'] = array();
 	foreach ( (array) ( $in['iride_f_attrs'] ?? array() ) as $t ) {
 		$t = sanitize_key( $t );
@@ -116,6 +118,7 @@ function iride_settings_page() {
 				</th></tr>
 				<tr><th><?php esc_html_e( 'Header', 'iride' ); ?></th><td><?php iride_template_select( 'iride_header_id', $o( 'iride_header_id' ) ); ?></td></tr>
 				<tr><th><?php esc_html_e( 'Footer', 'iride' ); ?></th><td><?php iride_template_select( 'iride_footer_id', $o( 'iride_footer_id' ) ); ?></td></tr>
+				<tr><th><?php esc_html_e( 'Menu mobile', 'iride' ); ?></th><td><select name="iride_options[iride_menu_side]"><option value="right"<?php selected( $o( 'iride_menu_side' ), 'right' ); ?>><?php esc_html_e( 'Si apre da destra', 'iride' ); ?></option><option value="left"<?php selected( $o( 'iride_menu_side' ), 'left' ); ?>><?php esc_html_e( 'Si apre da sinistra', 'iride' ); ?></option></select></td></tr>
 				<tr><th><?php esc_html_e( 'Header fisso in alto', 'iride' ); ?></th><td><label><input type="checkbox" name="iride_options[iride_sticky_header]" value="1" <?php echo $chk( 'iride_sticky_header' ); ?>> <?php esc_html_e( 'Resta visibile durante lo scroll', 'iride' ); ?></label></td></tr>
 			</table>
 

@@ -11,7 +11,7 @@ if ( class_exists( 'WooCommerce' ) ) { ?>
 		<h2><?php esc_html_e( 'Le montature', 'iride' ); ?></h2>
 		<a class="btn-line" href="<?php echo esc_url( iride_shop_url() ); ?>"><?php esc_html_e( 'Vedi tutto lo shop', 'iride' ); ?></a>
 	</div>
-	<?php echo iride_collection_filters(); echo do_shortcode( '[products limit="12" columns="4" orderby="date"]' ); ?>
+	<?php echo iride_collection_filters( '', 12, 4 ); echo '<div class="iride-grid"' . iride_grid_attr( 12, 4 ) . '>' . do_shortcode( '[products limit="12" columns="4" orderby="date"]' ) . '</div>'; ?>
 </div></section>
 <?php }
 while ( have_posts() ) {

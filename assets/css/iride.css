@@ -144,6 +144,19 @@ body.iride-menu-left .nav-close{right:auto;left:16px}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px;padding:0;list-style:none}
 .chips a{border:1px solid var(--line);border-radius:99px;padding:7px 15px;text-decoration:none;display:inline-block}
 .chips a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips a:hover,.chips button:hover{border-color:var(--ink)}
+.chips a,.chips button{transition:background .15s,color .15s,border-color .15s;line-height:1.2;font-size:.95rem}
+.iride-fgroups{display:flex;flex-wrap:wrap;gap:20px 44px;margin:0 0 32px;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.iride-fgroup{min-width:0}
+.iride-fgroup-title{display:block;margin:0 0 9px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.iride-fgroups .chips{margin:0}
+.iride-grid{transition:opacity .2s}
+.iride-grid .woocommerce-pagination{display:none}
+.iride-sentinel{height:1px}
+.iride-sentinel.loading{height:60px;position:relative}
+.iride-sentinel.loading::after{content:"";position:absolute;left:50%;top:16px;width:26px;height:26px;margin-left:-13px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:iridespin .7s linear infinite}
+@keyframes iridespin{to{transform:rotate(360deg)}}
+.iride-empty{padding:40px 0;text-align:center;color:var(--mute)}
 .chips button{border:1px solid var(--line);border-radius:99px;padding:7px 15px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .woocommerce ul.products li.product[hidden]{display:none!important}
@@ -226,7 +239,8 @@ input,select,textarea{font-size:16px}
 .woocommerce ul.products li.product .woocommerce-loop-product__title{font-size:1rem!important}
 .woocommerce ul.products li.product .button{padding:8px 12px!important;font-size:.9rem}
 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4vw;padding-inline:4vw}
-.chips::-webkit-scrollbar{display:none}.chips a{white-space:nowrap}
+.chips::-webkit-scrollbar{display:none}.chips a,.chips button{white-space:nowrap}
+.iride-fgroups{padding:16px 22px;gap:16px;flex-direction:column}.iride-fgroups .chips{margin-inline:-22px;padding-inline:22px}
 .iride-filters form{padding:16px;gap:16px}.iride-filters fieldset{min-width:100%}
 .woocommerce div.product div.images,.woocommerce div.product div.summary{float:none!important;width:100%!important}
 .site-footer .wrap{flex-direction:column}

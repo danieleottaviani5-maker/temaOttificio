@@ -26,15 +26,72 @@
     }
     new IntersectionObserver(function(en){var v=en[0].isIntersecting;if(v&&!visible){visible=true;requestAnimationFrame(auto);}else if(!v)visible=false;}).observe(hero);
   });
-  /* Filtri per collezione (homepage e blocchi prodotti) */
+  /* Caricamento automatico dei prodotti scorrendo la pagina */
+  function scroller(anchor,load){
+    var s=document.createElement('div'),busy=false,done=false,io;
+    s.className='iride-sentinel';anchor.parentNode.insertBefore(s,anchor.nextSibling);
+    io=new IntersectionObserver(function(en){
+      if(!en[0].isIntersecting||busy||done)return;
+      busy=true;s.classList.add('loading');
+      load().then(function(more){done=!more;}).catch(function(){done=true;}).then(function(){
+        busy=false;s.classList.remove('loading');
+        if(done){io.disconnect();s.remove();}else{io.unobserve(s);io.observe(s);}
+      });
+    },{rootMargin:'600px'});
+    io.observe(s);
+    return{reset:function(){done=false;if(!s.parentNode)anchor.parentNode.insertBefore(s,anchor.nextSibling);io.observe(s);}};
+  }
+  function pageItems(html){
+    var d=new DOMParser().parseFromString(html,'text/html');
+    return{items:d.querySelectorAll('ul.products > li'),more:!!d.querySelector('.woocommerce-pagination a.next')};
+  }
+  var canScroll='IntersectionObserver' in window;
+  /* shop e categorie: pagina successiva presa dalla paginazione */
+  if(canScroll&&window.irideShopInfinite){
+    var sl=document.querySelector('ul.products'),pg=document.querySelector('.woocommerce-pagination'),nx=pg&&pg.querySelector('a.next');
+    if(sl&&nx&&!sl.closest('.iride-grid')){
+      var nurl=nx.href;pg.style.display='none';
+      scroller(sl,function(){
+        return fetch(nurl).then(function(r){return r.text();}).then(function(t){
+          var p=pageItems(t),n=new DOMParser().parseFromString(t,'text/html').querySelector('.woocommerce-pagination a.next');
+          p.items.forEach(function(li){sl.appendChild(document.importNode(li,true));});
+          nurl=n?n.href:'';return !!nurl;
+        });
+      });
+    }
+  }
+  /* griglie di homepage e blocchi: pagine successive via AJAX */
+  document.querySelectorAll('.iride-grid').forEach(function(grid){
+    var st=grid._st={page:1,cat:''},sc=null;
+    function url(cat,page){return window.irideAjax+'?action=iride_products&cat='+encodeURIComponent(cat)+'&page='+page+'&limit='+(grid.dataset.limit||12)+'&cols='+(grid.dataset.cols||4);}
+    if(canScroll&&grid.hasAttribute('data-infinite')&&window.irideAjax){
+      sc=grid._sc=scroller(grid,function(){
+        st.page++;
+        return fetch(url(st.cat,st.page)).then(function(r){return r.json();}).then(function(j){
+          if(!j||!j.success)return false;
+          var p=pageItems(j.data.html),ul=grid.querySelector('ul.products');
+          if(!ul||!p.items.length)return false;
+          p.items.forEach(function(li){ul.appendChild(document.importNode(li,true));});
+          return p.more;
+        });
+      });
+    }
+    grid._url=url;
+  });
+  /* Filtri per categoria: ricarica la griglia via AJAX (homepage e blocchi prodotti) */
   document.querySelectorAll('.iride-collection-filter').forEach(function(bar){
-    var scope=bar.closest('.section')||bar.parentNode,grid=scope.querySelector('ul.products');
-    if(!grid)return;
+    var scope=bar.closest('.section')||bar.parentNode,grid=scope.querySelector('.iride-grid');
+    if(!grid||!window.irideAjax)return;
     bar.addEventListener('click',function(e){
       var b=e.target.closest('button[data-filter]');if(!b)return;
       bar.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
-      var f=b.dataset.filter;
-      grid.querySelectorAll('li.product').forEach(function(li){li.hidden=!(f==='*'||li.classList.contains('product_cat-'+f));});
+      var f=b.dataset.filter==='*'?'':b.dataset.filter;
+      grid.style.opacity='.35';grid.style.pointerEvents='none';
+      fetch(grid._url(f,1))
+        .then(function(r){return r.json();})
+        .then(function(j){grid.innerHTML=j&&j.success&&j.data.html?j.data.html:'<p class="iride-empty">Nessun prodotto in questa categoria.</p>';})
+        .catch(function(){grid.innerHTML='<p class="iride-empty">Errore di caricamento.</p>';})
+        .then(function(){grid.style.opacity='';grid.style.pointerEvents='';grid._st.cat=f;grid._st.page=1;if(grid._sc)grid._sc.reset();});
     });
   });
   /* Filtri: applica automaticamente su desktop */

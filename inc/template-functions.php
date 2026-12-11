@@ -51,19 +51,76 @@ function iride_logo_html() {
 }
 add_shortcode( 'iride_logo', 'iride_logo_html' );
 
-/** Filtri per collezione (categorie principali) da mettere sopra una griglia prodotti; $slugs = elenco facoltativo separato da virgole */
-function iride_collection_filters( $slugs = '' ) {
-	if ( ! taxonomy_exists( 'product_cat' ) ) return '';
-	$args  = array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => get_option( 'default_product_cat' ) );
-	$slugs = array_filter( array_map( 'sanitize_title', explode( ',', (string) $slugs ) ) );
-	if ( $slugs ) $args['slug'] = $slugs;
-	$terms = get_terms( $args );
-	if ( is_wp_error( $terms ) || count( $terms ) < 1 ) return '';
-	$html = '<ul class="chips iride-collection-filter"><li><button type="button" class="on" data-filter="*">' . esc_html__( 'Tutti', 'iride' ) . '</button></li>';
-	foreach ( $terms as $t ) {
-		$html .= '<li><button type="button" data-filter="' . esc_attr( $t->slug ) . '">' . esc_html( $t->name ) . '</button></li>';
+/** Gruppi di filtri per categoria: [ [titolo, [termini]], ... ]. Da impostazioni ("Titolo: slug, @slug-genitore"), altrimenti automatici */
+function iride_filter_groups( $only = '' ) {
+	if ( ! taxonomy_exists( 'product_cat' ) ) return array();
+	$exclude = (int) get_option( 'default_product_cat' );
+	$get     = function ( $args ) use ( $exclude ) {
+		$t = get_terms( array_merge( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'exclude' => $exclude ), $args ) );
+		return is_wp_error( $t ) ? array() : $t;
+	};
+	$only = array_filter( array_map( 'sanitize_title', explode( ',', (string) $only ) ) );
+	if ( $only ) {
+		$t = $get( array( 'slug' => $only ) );
+		return $t ? array( array( '', $t ) ) : array();
 	}
-	return $html . '</ul>';
+	$groups = array();
+	$cfg    = trim( (string) iride_opt( 'iride_filter_groups' ) );
+	if ( '' !== $cfg ) {
+		foreach ( preg_split( '/\r?\n/', $cfg ) as $line ) {
+			if ( false === strpos( $line, ':' ) ) continue;
+			list( $title, $list ) = array_map( 'trim', explode( ':', $line, 2 ) );
+			$terms = array();
+			foreach ( array_filter( array_map( 'trim', explode( ',', $list ) ) ) as $s ) {
+				$parent = '@' === $s[0];
+				$term   = get_term_by( 'slug', sanitize_title( $parent ? substr( $s, 1 ) : $s ), 'product_cat' );
+				if ( ! $term ) continue;
+				if ( $parent ) $terms = array_merge( $terms, $get( array( 'parent' => $term->term_id ) ) );
+				elseif ( $term->count || $get( array( 'parent' => $term->term_id ) ) ) $terms[] = $term;
+			}
+			if ( $terms ) $groups[] = array( $title, $terms );
+		}
+		return $groups;
+	}
+	$top = $get( array( 'parent' => 0 ) );
+	if ( $top ) $groups[] = array( __( 'Categorie', 'iride' ), $top );
+	foreach ( $top as $t ) {
+		$kids = $get( array( 'parent' => $t->term_id ) );
+		if ( $kids ) $groups[] = array( $t->name, $kids );
+	}
+	return $groups;
+}
+
+/** Barra filtri uniforme: 'links' (negozio, pagine categoria) o 'buttons' (filtro AJAX sulla griglia) */
+function iride_filters_ui( $groups, $mode = 'links', $current = 0, $data = '' ) {
+	if ( ! $groups ) return '';
+	$links = 'links' === $mode;
+	$html  = '<div class="iride-fgroups' . ( $links ? '' : ' iride-collection-filter' ) . '"' . $data . '>';
+	foreach ( $groups as $i => $g ) {
+		$html .= '<div class="iride-fgroup">' . ( $g[0] ? '<span class="iride-fgroup-title">' . esc_html( $g[0] ) . '</span>' : '' ) . '<ul class="chips">';
+		if ( 0 === $i ) {
+			$html .= $links
+				? '<li><a class="' . ( $current ? '' : 'on' ) . '" href="' . esc_url( iride_shop_url() ) . '">' . esc_html__( 'Tutti', 'iride' ) . '</a></li>'
+				: '<li><button type="button" class="on" data-filter="*">' . esc_html__( 'Tutti', 'iride' ) . '</button></li>';
+		}
+		foreach ( $g[1] as $t ) {
+			$html .= $links
+				? '<li><a class="' . ( (int) $current === (int) $t->term_id ? 'on' : '' ) . '" href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a></li>'
+				: '<li><button type="button" data-filter="' . esc_attr( $t->slug ) . '">' . esc_html( $t->name ) . '</button></li>';
+		}
+		$html .= '</ul></div>';
+	}
+	return $html . '</div>';
+}
+
+/** Attributi del contenitore griglia: abilitano il caricamento automatico in scroll */
+function iride_grid_attr( $limit = 12, $cols = 4 ) {
+	return ( iride_opt( 'iride_infinite' ) ? ' data-infinite="1"' : '' ) . ' data-limit="' . (int) $limit . '" data-cols="' . (int) $cols . '"';
+}
+
+/** Filtri per categoria sopra una griglia prodotti (homepage e blocco Elementor); $slugs = elenco facoltativo separato da virgole */
+function iride_collection_filters( $slugs = '', $limit = 12, $cols = 4 ) {
+	return iride_filters_ui( iride_filter_groups( $slugs ), 'buttons', 0, ' data-limit="' . (int) $limit . '" data-cols="' . (int) $cols . '"' );
 }
 
 function iride_cart_count() {

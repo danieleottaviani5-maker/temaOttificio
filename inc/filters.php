@@ -58,15 +58,13 @@ add_action( 'woocommerce_before_shop_loop', function () {
 	$count  = count( array_filter( $f['attrs'] ) ) + ( '' !== $f['min'] ) + ( '' !== $f['max'] ) + $f['sale'] + $f['stock'];
 
 	if ( iride_opt( 'iride_f_cats' ) ) {
-		$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => get_option( 'default_product_cat' ) ) );
-		if ( $terms && ! is_wp_error( $terms ) ) {
-			$current = is_product_category() ? get_queried_object_id() : 0;
-			echo '<ul class="chips"><li><a class="' . ( $current ? '' : 'on' ) . '" href="' . esc_url( iride_shop_url() ) . '">' . esc_html__( 'Tutti', 'iride' ) . '</a></li>';
-			foreach ( $terms as $t ) {
-				echo '<li><a class="' . ( $current === $t->term_id ? 'on' : '' ) . '" href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a></li>';
-			}
-			echo '</ul>';
+		$cur    = is_product_category() ? get_queried_object() : null;
+		$groups = iride_filter_groups();
+		if ( $cur ) {
+			$kids = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => $cur->term_id ) );
+			if ( $kids && ! is_wp_error( $kids ) ) $groups[] = array( $cur->name, $kids );
 		}
+		echo iride_filters_ui( $groups, 'links', $cur ? (int) $cur->term_id : 0 ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
 	$attrs = array_filter( (array) iride_opt( 'iride_f_attrs' ), 'taxonomy_exists' );
@@ -106,6 +104,25 @@ add_action( 'woocommerce_before_shop_loop', function () {
 	if ( $count ) echo '<a class="btn-line" href="' . esc_url( $action ) . '">' . esc_html__( 'Azzera', 'iride' ) . '</a>';
 	echo '</div></form></details>';
 }, 5 );
+
+// Caricamento automatico dei prodotti su shop e categorie
+add_action( 'wp_enqueue_scripts', function () {
+	if ( iride_opt( 'iride_infinite' ) && ( is_shop() || is_product_taxonomy() ) ) {
+		wp_add_inline_script( 'iride', 'window.irideShopInfinite=true;', 'before' );
+	}
+} );
+
+// Griglia prodotti filtrata per categoria (homepage e blocco Elementor)
+add_action( 'wp_ajax_iride_products', 'iride_ajax_products' );
+add_action( 'wp_ajax_nopriv_iride_products', 'iride_ajax_products' );
+function iride_ajax_products() {
+	$cat   = isset( $_GET['cat'] ) ? sanitize_title( wp_unslash( $_GET['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$limit = isset( $_GET['limit'] ) ? min( 48, max( 1, absint( $_GET['limit'] ) ) ) : 12; // phpcs:ignore WordPress.Security.NonceVerification
+	$cols  = isset( $_GET['cols'] ) ? min( 6, max( 1, absint( $_GET['cols'] ) ) ) : 4; // phpcs:ignore WordPress.Security.NonceVerification
+	$_GET['product-page'] = isset( $_GET['page'] ) ? max( 1, absint( $_GET['page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
+	$sc    = sprintf( '[products limit="%d" columns="%d" orderby="date" paginate="true"%s]', $limit, $cols, $cat ? ' category="' . esc_attr( $cat ) . '"' : '' );
+	wp_send_json_success( array( 'html' => do_shortcode( $sc ) ) );
+}
 
 // Foto multiple negli elenchi prodotto
 remove_action( 'woocommerce_before_shop_loop_item_title', 'woocommerce_template_loop_product_thumbnail', 10 );

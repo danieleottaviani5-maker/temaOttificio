@@ -11,6 +11,7 @@ function iride_defaults() {
 		'iride_footer_text'   => '© Iride Occhiali. Prova a casa gratuita, reso entro 30 giorni.',
 		'iride_perks'         => "Lenti graduate antiriflesso incluse\nSpedizione gratuita in 7 giorni\nReso entro 30 giorni",
 		'iride_per_page'      => 12,
+		'iride_infinite'      => 1,
 		'iride_columns'       => 4,
 		'iride_header_id'     => 0,
 		'iride_footer_id'     => 0,
@@ -33,6 +34,7 @@ function iride_defaults() {
 		'iride_f_sale'        => 1,
 		'iride_f_stock'       => 1,
 		'iride_f_attrs'       => array(),
+		'iride_filter_groups' => "Cosa cerchi: occhiali-da-vista, occhiali-da-sole, accessori, buono-regalo\nPer chi: donna, uomo, unisex, bambino\nSelezione per nazione: @selezione-per-nazione",
 		'iride_loop_images'   => 'hover',
 		'iride_loop_max'      => 4,
 	);
@@ -59,12 +61,13 @@ function iride_sanitize_options( $in ) {
 	$out['iride_loop_max']    = max( 2, min( 8, (int) ( $in['iride_loop_max'] ?? 4 ) ) );
 	$out['iride_header_id']   = absint( $in['iride_header_id'] ?? 0 );
 	$out['iride_footer_id']   = absint( $in['iride_footer_id'] ?? 0 );
-	foreach ( array( 'iride_sticky_header', 'iride_show_cart', 'iride_filters_on', 'iride_f_cats', 'iride_f_price', 'iride_f_sale', 'iride_f_stock' ) as $k ) {
+	foreach ( array( 'iride_sticky_header', 'iride_show_cart', 'iride_infinite', 'iride_filters_on', 'iride_f_cats', 'iride_f_price', 'iride_f_sale', 'iride_f_stock' ) as $k ) {
 		$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 	}
 	$mode = $in['iride_loop_images'] ?? 'hover';
 	$out['iride_loop_images'] = in_array( $mode, array( 'none', 'hover', 'slider' ), true ) ? $mode : 'hover';
 	$out['iride_menu_side']   = ( $in['iride_menu_side'] ?? '' ) === 'left' ? 'left' : 'right';
+	$out['iride_filter_groups'] = sanitize_textarea_field( $in['iride_filter_groups'] ?? '' );
 	$logo = absint( $in['iride_logo'] ?? 0 );
 	$out['iride_logo']        = ( $logo && wp_attachment_is_image( $logo ) ) ? $logo : 0;
 	$hero = absint( $in['iride_hero_image'] ?? 0 );
@@ -212,6 +215,10 @@ function iride_settings_page() {
 					<label><input type="checkbox" name="iride_options[iride_f_sale]" value="1" <?php echo $chk( 'iride_f_sale' ); ?>> <?php esc_html_e( 'Solo in offerta', 'iride' ); ?></label><br>
 					<label><input type="checkbox" name="iride_options[iride_f_stock]" value="1" <?php echo $chk( 'iride_f_stock' ); ?>> <?php esc_html_e( 'Solo disponibili', 'iride' ); ?></label>
 				</td></tr>
+				<tr><th><?php esc_html_e( 'Raggruppa le categorie', 'iride' ); ?></th><td>
+					<textarea class="large-text code" rows="5" name="iride_options[iride_filter_groups]"><?php echo esc_textarea( $o( 'iride_filter_groups' ) ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'Un gruppo per riga: "Titolo: slug-categoria, altra-categoria". Con @slug si inseriscono tutte le sottocategorie di una categoria (es. @selezione-per-nazione). Gli slug sono in Prodotti > Categorie. Lascia vuoto per il raggruppamento automatico (categorie principali + una riga per ogni categoria con sottocategorie).', 'iride' ); ?></p>
+				</td></tr>
 				<tr><th><?php esc_html_e( 'Attributi (colore, forma, materiale…)', 'iride' ); ?></th><td>
 					<?php
 					$attrs = function_exists( 'wc_get_attribute_taxonomies' ) ? wc_get_attribute_taxonomies() : array();
@@ -230,6 +237,7 @@ function iride_settings_page() {
 
 			<table class="form-table" data-pane="prd">
 				<tr><th><?php esc_html_e( 'Collezioni', 'iride' ); ?></th><td><a class="button" href="<?php echo esc_url( admin_url( 'edit-tags.php?taxonomy=product_cat&post_type=product' ) ); ?>"><?php esc_html_e( 'Gestisci collezioni (categorie)', 'iride' ); ?></a><p class="description"><?php esc_html_e( 'Crea qui le collezioni (es. Sole, Vista) come categorie principali e assegnale ai prodotti. Compaiono come filtri nello shop e, con il blocco Iride Prodotti, anche in homepage.', 'iride' ); ?></p></td></tr>
+				<tr><th><?php esc_html_e( 'Caricamento automatico', 'iride' ); ?></th><td><label><input type="checkbox" name="iride_options[iride_infinite]" value="1" <?php echo $chk( 'iride_infinite' ); ?>> <?php esc_html_e( 'Carica altri prodotti scorrendo la pagina (shop, categorie e homepage)', 'iride' ); ?></label><p class="description"><?php esc_html_e( 'Se disattivato, compaiono i numeri di pagina.', 'iride' ); ?></p></td></tr>
 				<tr><th><?php esc_html_e( 'Prodotti per pagina', 'iride' ); ?></th><td><input type="number" min="1" max="60" name="iride_options[iride_per_page]" value="<?php echo (int) $o( 'iride_per_page' ); ?>"></td></tr>
 				<tr><th><?php esc_html_e( 'Colonne', 'iride' ); ?></th><td><input type="number" min="2" max="5" name="iride_options[iride_columns]" value="<?php echo (int) $o( 'iride_columns' ); ?>"></td></tr>
 				<tr><th><?php esc_html_e( 'Più foto negli elenchi', 'iride' ); ?></th><td>

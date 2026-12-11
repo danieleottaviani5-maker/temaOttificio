@@ -53,7 +53,7 @@ class Iride_Widget_Products extends Iride_Widget_Base {
 		echo '<div class="wrap section"><div class="section-head">';
 		if ( $s['heading'] ) echo '<h2>' . esc_html( $s['heading'] ) . '</h2>';
 		if ( 'yes' === $s['show_link'] ) echo '<a class="btn-line" href="' . esc_url( iride_shop_url() ) . '">' . esc_html__( 'Vedi tutto lo shop', 'iride' ) . '</a>';
-		echo '</div>' . ( 'yes' === ( $s['filters'] ?? '' ) ? iride_collection_filters( $s['collections'] ?? '' ) : '' ) . do_shortcode( $sc ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '</div>' . ( 'yes' === ( $s['filters'] ?? '' ) ? iride_collection_filters( $s['collections'] ?? '', (int) $s['limit'], (int) $s['columns'] ) : '' ) . '<div class="iride-grid"' . iride_grid_attr( (int) $s['limit'], (int) $s['columns'] ) . '>' . do_shortcode( $sc ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }
 

@@ -18,6 +18,7 @@ function iride_defaults() {
 		'iride_menu_side'     => 'right',
 		'iride_show_cart'     => 1,
 		'iride_logo'          => 0,
+		'iride_hero_image'    => 0,
 		'iride_logo_height'   => 44,
 		'iride_c_bg'          => '#F3F4F7',
 		'iride_c_ink'         => '#15131C',
@@ -66,6 +67,8 @@ function iride_sanitize_options( $in ) {
 	$out['iride_menu_side']   = ( $in['iride_menu_side'] ?? '' ) === 'left' ? 'left' : 'right';
 	$logo = absint( $in['iride_logo'] ?? 0 );
 	$out['iride_logo']        = ( $logo && wp_attachment_is_image( $logo ) ) ? $logo : 0;
+	$hero = absint( $in['iride_hero_image'] ?? 0 );
+	$out['iride_hero_image']  = ( $hero && wp_attachment_is_image( $hero ) ) ? $hero : 0;
 	$out['iride_logo_height'] = max( 20, min( 140, (int) ( $in['iride_logo_height'] ?? 44 ) ) );
 	$def = iride_defaults();
 	foreach ( array( 'iride_c_bg', 'iride_c_ink', 'iride_c_mute', 'iride_c_line', 'iride_c_card' ) as $k ) {
@@ -165,6 +168,14 @@ function iride_settings_page() {
 					<button type="button" class="button" id="iride-logo-clear"><?php esc_html_e( 'Rimuovi', 'iride' ); ?></button>
 					<p class="description"><?php esc_html_e( 'Se vuoto, viene mostrato il nome del sito.', 'iride' ); ?></p>
 				</td></tr>
+				<tr><th><?php esc_html_e( 'Foto sotto gli occhiali (hero)', 'iride' ); ?></th><td>
+					<?php $hero_id = (int) $o( 'iride_hero_image' ); $hero_url = $hero_id ? wp_get_attachment_image_url( $hero_id, 'medium' ) : ''; ?>
+					<input type="hidden" id="iride-hero-id" name="iride_options[iride_hero_image]" value="<?php echo $hero_id; ?>">
+					<img id="iride-hero-prev" src="<?php echo esc_url( $hero_url ); ?>" alt="" style="max-height:120px;display:<?php echo $hero_url ? 'block' : 'none'; ?>;margin-bottom:8px">
+					<button type="button" class="button" id="iride-hero-pick"><?php esc_html_e( 'Scegli foto', 'iride' ); ?></button>
+					<button type="button" class="button" id="iride-hero-clear"><?php esc_html_e( 'Rimuovi', 'iride' ); ?></button>
+					<p class="description"><?php esc_html_e( 'Appare sfocata sotto gli occhiali che si muovono, e nitida attraverso le lenti. Se vuoto, si usa l\'ottotipo (lettere). Usa una foto larga, almeno 1600 px.', 'iride' ); ?></p>
+				</td></tr>
 				<tr><th><?php esc_html_e( 'Altezza logo (px)', 'iride' ); ?></th><td><input type="number" min="20" max="140" name="iride_options[iride_logo_height]" value="<?php echo (int) $o( 'iride_logo_height' ); ?>"></td></tr>
 				<?php foreach ( array( 'iride_accent' => __( 'Colore principale (pulsanti, link)', 'iride' ), 'iride_c_bg' => __( 'Sfondo del sito', 'iride' ), 'iride_c_card' => __( 'Sfondo schede e pannelli', 'iride' ), 'iride_c_ink' => __( 'Colore del testo', 'iride' ), 'iride_c_mute' => __( 'Testo secondario', 'iride' ), 'iride_c_line' => __( 'Bordi e linee', 'iride' ) ) as $ck => $cl ) : ?>
 				<tr><th><?php echo esc_html( $cl ); ?></th><td><input type="color" name="iride_options[<?php echo esc_attr( $ck ); ?>]" value="<?php echo esc_attr( $o( $ck ) ); ?>"></td></tr>
@@ -239,11 +250,13 @@ function iride_settings_page() {
 		function show(id){tabs.forEach(function(t){t.classList.toggle('nav-tab-active',t.dataset.tab===id);});panes.forEach(function(p){p.style.display=p.dataset.pane===id?'':'none';});}
 		tabs.forEach(function(t){t.addEventListener('click',function(e){e.preventDefault();history.replaceState(null,'','#'+t.dataset.tab);show(t.dataset.tab);});});
 		var h=location.hash.slice(1);show(document.querySelector('[data-tab="'+h+'"]')?h:'gen');
-		var pick=document.getElementById('iride-logo-pick'),inp=document.getElementById('iride-logo-id'),prev=document.getElementById('iride-logo-prev'),clr=document.getElementById('iride-logo-clear');
-		if(pick&&window.wp&&wp.media){var fr;
-			pick.addEventListener('click',function(e){e.preventDefault();fr=fr||wp.media({title:'Logo',multiple:false,library:{type:'image'}});fr.off('select').on('select',function(){var a=fr.state().get('selection').first().toJSON();inp.value=a.id;prev.src=a.url;prev.style.display='block';});fr.open();});
+		function picker(p){
+			var pick=document.getElementById(p+'-pick'),inp=document.getElementById(p+'-id'),prev=document.getElementById(p+'-prev'),clr=document.getElementById(p+'-clear'),fr;
+			if(!pick||!window.wp||!wp.media)return;
+			pick.addEventListener('click',function(e){e.preventDefault();fr=fr||wp.media({title:'Immagine',multiple:false,library:{type:'image'}});fr.off('select').on('select',function(){var a=fr.state().get('selection').first().toJSON();inp.value=a.id;prev.src=a.url;prev.style.display='block';});fr.open();});
 			clr.addEventListener('click',function(){inp.value=0;prev.style.display='none';});
 		}
+		picker('iride-logo');picker('iride-hero');
 	})();
 	</script>
 	<?php

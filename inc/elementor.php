@@ -43,9 +43,8 @@ function iride_seed_home_layout( $id ) {
 		return $e;
 	};
 	$section = function ( $widget, $settings = array() ) use ( $el ) {
-		return $el( 'section', array( 'layout' => 'full_width' ), array(
-			$el( 'column', array( '_column_size' => 100 ), array( $el( 'widget', $settings, array(), $widget ) ) ),
-		) );
+		$zero = array( 'unit' => 'px', 'top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0', 'isLinked' => true );
+		return $el( 'container', array( 'content_width' => 'full', 'padding' => $zero ), array( $el( 'widget', $settings, array(), $widget ) ) );
 	};
 	$data = array( $section( 'iride_hero' ) );
 	if ( class_exists( 'WooCommerce' ) ) {

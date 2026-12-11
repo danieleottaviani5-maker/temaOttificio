@@ -66,6 +66,33 @@
     if(e.target.closest('.js-open-cart')){e.preventDefault();open();}
     if(e.target.closest('.side-cart-close')||e.target===ov)close();
   });
+  /* Anteprima rapida prodotto (occhietto) */
+  var qv;
+  function qvClose(){if(qv){qv.classList.remove('open');document.documentElement.classList.remove('qv-lock');}}
+  function qvOpen(id){
+    if(!qv){
+      qv=document.createElement('div');qv.className='iride-qv';
+      qv.innerHTML='<div class="iride-qv-box" role="dialog" aria-modal="true"><button type="button" class="iride-qv-close" aria-label="Chiudi">&times;</button><div class="iride-qv-body"></div></div>';
+      document.body.appendChild(qv);
+      qv.addEventListener('click',function(e){
+        if(e.target===qv||e.target.closest('.iride-qv-close'))qvClose();
+        var th=e.target.closest('.iride-qv-thumb');
+        if(th){var m=qv.querySelector('.iride-qv-main');m.removeAttribute('srcset');m.src=th.dataset.src;qv.querySelectorAll('.iride-qv-thumb').forEach(function(x){x.classList.toggle('on',x===th);});}
+      });
+    }
+    var body=qv.querySelector('.iride-qv-body');
+    body.innerHTML='<p class="iride-qv-load">Caricamento…</p>';
+    qv.classList.add('open');document.documentElement.classList.add('qv-lock');
+    fetch(window.irideAjax+'?action=iride_quickview&id='+encodeURIComponent(id))
+      .then(function(r){return r.json();})
+      .then(function(j){body.innerHTML=j&&j.success?j.data.html:'<p class="iride-qv-load">Prodotto non disponibile.</p>';})
+      .catch(function(){body.innerHTML='<p class="iride-qv-load">Errore di caricamento.</p>';});
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.iride-qv-btn');
+    if(b){e.preventDefault();qvOpen(b.dataset.id);}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')qvClose();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
   /* Barra acquisto mobile: compare quando il pulsante originale esce dallo schermo */
   var bar=document.querySelector('.iride-buybar'),form=document.querySelector('form.cart');
@@ -77,5 +104,5 @@
       if(b&&!b.disabled&&!b.classList.contains('disabled'))b.click();else form.scrollIntoView({behavior:'smooth',block:'center'});
     });
   }
-  if(window.jQuery)jQuery(document.body).on('added_to_cart',open);
+  if(window.jQuery)jQuery(document.body).on('added_to_cart',function(){qvClose();open();});
 })();

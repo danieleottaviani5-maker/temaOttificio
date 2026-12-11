@@ -49,6 +49,93 @@ body.iride-menu-left .nav-close{right:auto;left:16px}}
 /* su mobile niente blur a schermo intero: pesante da rasterizzare */
 .iride-hero .blur{filter:none;opacity:.4;color:transparent;text-shadow:0 0 7px var(--ink)}}
 .iride-hero .sharp{contain:paint}
+.iride-hero.has-img .chart{background:var(--hero-img) center/cover no-repeat}
+.iride-hero.has-img .blur{opacity:1;filter:blur(8px) saturate(.85);transform:scale(1.04)}
+.iride-hero.has-img .cap{background:color-mix(in srgb,var(--bg) 86%,transparent);padding:22px 26px;border-radius:16px}
+/* icone (maschere SVG) */
+.iride-ic{display:inline-block;width:1.4em;height:1.4em;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;vertical-align:-.3em;flex:none}
+.ic-wa{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z'/%3E%3C/svg%3E")}
+.ic-pin{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E")}
+.ic-ig{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zM17.2 6a1 1 0 1 1-1 1 1 1 0 0 1 1-1z'/%3E%3C/svg%3E")}
+.ic-fb{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 22v-8h2.7l.5-3.3h-3.2V8.6c0-1 .4-1.7 1.8-1.7h1.5V4.1A19 19 0 0 0 14.1 4c-2.6 0-4.4 1.6-4.4 4.5v2.2H7v3.3h2.7v8z'/%3E%3C/svg%3E")}
+.ic-eye{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.4 8.6 1 12c1.4 3.4 5.5 7 11 7s9.6-3.6 11-7c-1.4-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'/%3E%3C/svg%3E")}
+/* pagina Contattaci */
+.iride-eyebrow{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.iride-banner{background:var(--ink);color:#fff;border-radius:24px;padding:clamp(28px,5vw,64px);margin:0 0 28px}
+.iride-banner h2{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px;color:#fff}
+.iride-banner p{max-width:560px;color:rgba(255,255,255,.78);margin:0 0 24px;font-size:1.1rem}
+.iride-banner .iride-eyebrow{color:#9fb0ff}
+.iride-btnrow{display:flex;flex-wrap:wrap;gap:14px;margin:24px 0}
+.iride-wa,.iride-ghost{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:99px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.iride-wa{background:#25D366;color:#073b1b!important;box-shadow:0 8px 24px rgba(37,211,102,.35)}
+.iride-wa:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(37,211,102,.45)}
+.iride-ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff!important}
+.iride-ghost:hover{background:rgba(255,255,255,.12)}
+.iride-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:0 0 28px}
+.iride-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.iride-card .iride-ic{display:block;width:34px;height:34px;color:var(--acc);margin:0 0 14px}
+.iride-card h3{margin:0 0 6px;font-size:1.2rem}.iride-card p{margin:0 0 12px;color:var(--mute)}
+.iride-card a{font-weight:600;text-decoration:none;color:var(--acc)}.iride-card a:hover{text-decoration:underline}
+.iride-form-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,44px);margin:0 0 40px;box-shadow:0 18px 50px rgba(21,19,28,.06)}
+.iride-form-card h2{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em}
+.iride-form-card>.iride-small{margin:0 0 24px}
+.iride-form-card .wpcf7-form{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.iride-form-card .wpcf7-form>p{margin:0 0 18px}
+.iride-form-card .wpcf7-form>p:nth-of-type(n+5),.iride-form-card .wpcf7-form .wpcf7-response-output{grid-column:1/-1}
+.iride-form-card .wpcf7-form label{display:block;font-size:.85rem;font-weight:700;letter-spacing:.02em;margin:0}
+.iride-form-card .wpcf7-form .wpcf7-form-control-wrap{display:block;margin-top:7px}
+.iride-form-card input[type=text],.iride-form-card input[type=email],.iride-form-card input[type=tel],.iride-form-card textarea{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font:inherit;font-weight:400;transition:border-color .15s,box-shadow .15s,background .15s}
+.iride-form-card input:focus,.iride-form-card textarea:focus{outline:0;border-color:var(--acc);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.iride-form-card textarea{min-height:150px;resize:vertical}
+.iride-form-card .wpcf7-acceptance label{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--mute);font-size:.9rem}
+.iride-form-card .wpcf7-acceptance input{margin-top:4px;accent-color:var(--acc)}
+.iride-form-card input[type=submit]{width:100%;min-height:56px;border:0;border-radius:99px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.iride-form-card input[type=submit]:hover{transform:translateY(-2px);box-shadow:0 12px 28px color-mix(in srgb,var(--acc) 40%,transparent)}
+.iride-form-card .wpcf7-not-valid-tip{font-size:.85rem;margin-top:6px}
+.iride-form-card .wpcf7-spinner{display:block;margin:10px auto 0}
+@media(max-width:700px){.iride-form-card .wpcf7-form{grid-template-columns:1fr}}
+/* anteprima rapida (occhietto) */
+.woocommerce ul.products li.product{position:relative}
+.iride-qv-btn{position:absolute;top:14px;right:14px;z-index:5;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(21,19,28,.12);transition:transform .15s,background .15s,color .15s}
+.iride-qv-btn .iride-ic{width:22px;height:22px}
+.iride-qv-btn:hover,.iride-qv-btn:focus-visible{background:var(--acc);color:#fff;border-color:var(--acc);transform:scale(1.08)}
+.qv-lock{overflow:hidden}
+.iride-qv{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(21,19,28,.55)}
+.iride-qv.open{display:flex;animation:qvin .15s ease-out}
+@keyframes qvin{from{opacity:0}to{opacity:1}}
+.iride-qv-box{position:relative;width:min(940px,100%);max-height:92vh;overflow:auto;background:var(--card);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.iride-qv-close{position:absolute;top:10px;right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);font-size:1.8rem;line-height:1;cursor:pointer;color:var(--ink)}
+.iride-qv-grid{display:grid;grid-template-columns:1.05fr 1fr}
+.iride-qv-gallery{background:var(--bg);padding:20px;display:flex;flex-direction:column;gap:12px}
+.iride-qv-main{display:block;width:100%;height:auto;border-radius:14px;background:var(--card)}
+.iride-qv-thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.iride-qv-thumb{width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--card);cursor:pointer}
+.iride-qv-thumb.on{border-color:var(--acc)}.iride-qv-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.iride-qv-info{padding:32px 28px;display:flex;flex-direction:column;gap:12px}
+.iride-qv-info h2{margin:0;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.1;padding-right:36px}
+.iride-qv-info .price{font-size:1.5rem;font-weight:800}
+.iride-qv-desc{color:var(--mute)}.iride-qv-desc p{margin:0 0 .6em}
+.iride-qv-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:auto}
+.iride-qv-actions .button{margin:0}
+.iride-qv-load{padding:60px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.iride-qv{align-items:flex-end;padding:0}.iride-qv-box{border-radius:22px 22px 0 0;max-height:92vh}.iride-qv-grid{grid-template-columns:1fr}.iride-qv-info{padding:20px}}
+/* pagine di contenuto: contatti, brand, moduli */
+.iride-lead{font-size:1.25rem;max-width:720px}
+.iride-small{color:var(--mute);font-size:.9rem}
+.iride-contact{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin:32px 0 48px}
+.iride-linklist{list-style:none;padding:0;margin:0 0 20px}.iride-linklist li{margin:6px 0}
+.iride-map iframe{width:100%;height:420px;border:0;border-radius:12px;background:var(--line)}
+.iride-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:32px 0}
+.iride-facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.iride-facts strong{display:block;font-size:1.8rem;letter-spacing:-.02em}.iride-facts span{color:var(--mute)}
+.iride-btnrow{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+.wpcf7 label{display:block;margin:0 0 14px;font-weight:600}
+.wpcf7 input[type=text],.wpcf7 input[type=email],.wpcf7 input[type=tel],.wpcf7 textarea{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-weight:400}
+.wpcf7 textarea{min-height:140px}
+.wpcf7 .wpcf7-acceptance label{font-weight:400;color:var(--mute)}
+.wpcf7 input[type=submit]{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:13px 28px;font:inherit;font-weight:600;cursor:pointer}
+.wpcf7 form .wpcf7-response-output{border-radius:8px;margin:16px 0 0}
+@media(max-width:860px){.iride-contact{grid-template-columns:1fr;gap:32px}.iride-map iframe{height:320px}}
 .iride-hero .frame{will-change:transform}
 /* sezioni */
 .section{padding:72px 0;content-visibility:auto;contain-intrinsic-size:auto 600px}

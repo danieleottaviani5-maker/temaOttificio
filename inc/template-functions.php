@@ -16,14 +16,16 @@ function iride_hero_chart() {
 }
 
 function iride_hero_html( $args = array() ) {
-	$args  = array_merge( array( 'title' => '', 'text' => '', 'button' => '', 'url' => '' ), array_filter( is_array( $args ) ? $args : array() ) );
+	$args  = array_merge( array( 'title' => '', 'text' => '', 'button' => '', 'url' => '', 'image' => '' ), array_filter( is_array( $args ) ? $args : array() ) );
 	$title = $args['title'] ?: iride_opt( 'iride_hero_title' );
 	$text  = $args['text'] ?: iride_opt( 'iride_hero_text' );
 	$btn   = $args['button'] ?: iride_opt( 'iride_hero_button' );
 	$url   = $args['url'] ?: iride_shop_url();
-	$chart = iride_hero_chart();
+	$photo = $args['image'] ?: ( iride_opt( 'iride_hero_image' ) ? wp_get_attachment_image_url( (int) iride_opt( 'iride_hero_image' ), 'full' ) : '' );
+	$chart = $photo ? '' : iride_hero_chart();
+	$attr  = $photo ? ' class="iride-hero has-img" style="' . esc_attr( '--hero-img:url("' . esc_url_raw( $photo ) . '")' ) . '"' : ' class="iride-hero"';
 	ob_start(); ?>
-	<section class="iride-hero">
+	<section<?php echo $attr; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 		<div class="chart blur" aria-hidden="true"><?php echo $chart; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 		<div class="chart sharp" aria-hidden="true"><?php echo $chart; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 		<svg class="frame" viewBox="0 0 560 220" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="10"><rect x="20" y="20" width="220" height="180" rx="80"/><rect x="320" y="20" width="220" height="180" rx="80"/><path d="M240 90q40-28 80 0"/></g></svg>

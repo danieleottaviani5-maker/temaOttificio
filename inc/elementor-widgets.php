@@ -19,12 +19,13 @@ class Iride_Widget_Hero extends Iride_Widget_Base {
 		$this->add_control( 'text', array( 'label' => __( 'Testo', 'iride' ), 'type' => Controls_Manager::TEXTAREA, 'placeholder' => iride_opt( 'iride_hero_text' ) ) );
 		$this->add_control( 'button', array( 'label' => __( 'Pulsante', 'iride' ), 'type' => Controls_Manager::TEXT, 'placeholder' => iride_opt( 'iride_hero_button' ) ) );
 		$this->add_control( 'link', array( 'label' => __( 'Link pulsante', 'iride' ), 'type' => Controls_Manager::URL, 'placeholder' => iride_shop_url() ) );
+		$this->add_control( 'image', array( 'label' => __( 'Foto sotto gli occhiali', 'iride' ), 'type' => Controls_Manager::MEDIA, 'default' => array( 'url' => '' ) ) );
 		$this->end_controls_section();
 	}
 
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		echo iride_hero_html( array( 'title' => $s['title'], 'text' => $s['text'], 'button' => $s['button'], 'url' => $s['link']['url'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo iride_hero_html( array( 'title' => $s['title'], 'text' => $s['text'], 'button' => $s['button'], 'url' => $s['link']['url'] ?? '', 'image' => $s['image']['url'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }
 

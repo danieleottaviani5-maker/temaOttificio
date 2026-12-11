@@ -89,8 +89,9 @@
     if(!grid||!window.irideAjax)return;
     bar.addEventListener('change',function(e){
       var sel=e.target.closest('select');if(!sel)return;
-      bar.querySelectorAll('select').forEach(function(x){if(x!==sel)x.value='';x.closest('.iride-fselect').classList.toggle('on',x===sel&&!!x.value);});
-      var f=sel.value;
+      var vals=[];
+      bar.querySelectorAll('select').forEach(function(x){x.closest('.iride-fselect').classList.toggle('on',!!x.value);if(x.value)vals.push(x.value);});
+      var f=vals.join(',');
       grid.style.opacity='.35';grid.style.pointerEvents='none';
       fetch(grid._url(f,1))
         .then(function(r){return r.json();})
@@ -99,10 +100,15 @@
         .then(function(){grid.style.opacity='';grid.style.pointerEvents='';grid._st.cat=f;grid._st.page=1;if(grid._sc)grid._sc.reset();});
     });
   });
-  /* Filtri categoria nello shop: la tendina porta alla pagina scelta */
+  /* Filtri categoria nello shop: le tendine si combinano (es. Occhiali da vista + Donna) */
   document.addEventListener('change',function(e){
     var s=e.target.closest('.iride-fgroups[data-mode="links"] select');
-    if(s&&s.value)location.href=s.value;
+    if(!s)return;
+    var bar=s.closest('.iride-fgroups'),q=new URLSearchParams(location.search),base=bar.dataset.base;
+    ['fcat[]','paged','product-page'].forEach(function(k){q.delete(k);});
+    bar.querySelectorAll('select').forEach(function(x){if(x.value)q.append('fcat[]',x.value);});
+    var qs=q.toString();
+    location.href=base+(qs?(base.indexOf('?')<0?'?':'&')+qs:'');
   });
   /* Filtri: applica automaticamente su desktop */
   var ff=document.querySelector('.iride-filters form');

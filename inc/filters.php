@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function iride_active_filters() {
 	static $f = null;
 	if ( null !== $f ) return $f;
-	$f = array( 'attrs' => array(), 'min' => '', 'max' => '', 'sale' => 0, 'stock' => 0 ); // phpcs:disable WordPress.Security.NonceVerification
+	$f = array( 'attrs' => array(), 'cats' => array(), 'min' => '', 'max' => '', 'sale' => 0, 'stock' => 0 ); // phpcs:disable WordPress.Security.NonceVerification
 	if ( ! empty( $_GET['fa'] ) && is_array( $_GET['fa'] ) ) {
 		foreach ( $_GET['fa'] as $tax => $slugs ) {
 			$tax = sanitize_key( $tax );
@@ -17,6 +17,9 @@ function iride_active_filters() {
 	foreach ( array( 'min' => 'fmin', 'max' => 'fmax' ) as $k => $p ) {
 		if ( isset( $_GET[ $p ] ) && is_numeric( $_GET[ $p ] ) ) $f[ $k ] = (float) $_GET[ $p ];
 	}
+	if ( ! empty( $_GET['fcat'] ) && is_array( $_GET['fcat'] ) ) {
+		$f['cats'] = array_values( array_filter( array_map( 'sanitize_title', array_filter( wp_unslash( $_GET['fcat'] ), 'is_scalar' ) ) ) );
+	}
 	$f['sale']  = empty( $_GET['fsale'] ) ? 0 : 1;
 	$f['stock'] = empty( $_GET['fstock'] ) ? 0 : 1;
 	return $f;
@@ -27,6 +30,10 @@ add_action( 'woocommerce_product_query', function ( $q ) {
 	$tax = (array) $q->get( 'tax_query' );
 	foreach ( $f['attrs'] as $t => $slugs ) {
 		if ( $slugs ) $tax[] = array( 'taxonomy' => $t, 'field' => 'slug', 'terms' => $slugs, 'operator' => 'IN' );
+	}
+	// Una condizione per ogni categoria scelta: i filtri si combinano (E)
+	foreach ( $f['cats'] as $slug ) {
+		$tax[] = array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => array( $slug ), 'operator' => 'IN', 'include_children' => true );
 	}
 	$q->set( 'tax_query', $tax );
 	$meta = (array) $q->get( 'meta_query' );
@@ -76,6 +83,7 @@ add_action( 'woocommerce_before_shop_loop', function () {
 	echo '<details class="iride-filters"' . ( $count ? ' open' : '' ) . '><summary class="btn-line">' . esc_html__( 'Filtri', 'iride' ) . ( $count ? ' (' . (int) $count . ')' : '' ) . '</summary>';
 	echo '<form method="get" action="' . esc_url( $action ) . '">';
 	if ( isset( $_GET['orderby'] ) ) echo '<input type="hidden" name="orderby" value="' . esc_attr( sanitize_key( wp_unslash( $_GET['orderby'] ) ) ) . '">'; // phpcs:ignore WordPress.Security.NonceVerification
+	foreach ( $f['cats'] as $c ) echo '<input type="hidden" name="fcat[]" value="' . esc_attr( $c ) . '">';
 
 	foreach ( $attrs as $tax ) {
 		$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => true ) );
@@ -118,11 +126,18 @@ add_action( 'wp_enqueue_scripts', function () {
 add_action( 'wp_ajax_iride_products', 'iride_ajax_products' );
 add_action( 'wp_ajax_nopriv_iride_products', 'iride_ajax_products' );
 function iride_ajax_products() {
-	$cat   = isset( $_GET['cat'] ) ? sanitize_title( wp_unslash( $_GET['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$cat   = isset( $_GET['cat'] ) ? sanitize_text_field( wp_unslash( $_GET['cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$cats  = array_values( array_filter( array_map( 'sanitize_title', explode( ',', $cat ) ) ) );
 	$limit = isset( $_GET['limit'] ) ? min( 48, max( 1, absint( $_GET['limit'] ) ) ) : 12; // phpcs:ignore WordPress.Security.NonceVerification
 	$cols  = isset( $_GET['cols'] ) ? min( 6, max( 1, absint( $_GET['cols'] ) ) ) : 4; // phpcs:ignore WordPress.Security.NonceVerification
 	$_GET['product-page'] = isset( $_GET['page'] ) ? max( 1, absint( $_GET['page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
-	$sc    = sprintf( '[products limit="%d" columns="%d" orderby="date" paginate="true"%s]', $limit, $cols, $cat ? ' category="' . esc_attr( $cat ) . '"' : '' );
+	$sc    = sprintf( '[products limit="%d" columns="%d" orderby="date" paginate="true"]', $limit, $cols );
+	add_filter( 'woocommerce_shortcode_products_query', function ( $args ) use ( $cats ) {
+		foreach ( $cats as $slug ) {
+			$args['tax_query'][] = array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => array( $slug ), 'operator' => 'IN', 'include_children' => true );
+		}
+		return $args;
+	} );
 	// Solo le schede: niente filtri, conteggio o ordinamento del negozio; carrello senza passare da admin-ajax
 	remove_all_actions( 'woocommerce_before_shop_loop' );
 	add_filter( 'woocommerce_product_add_to_cart_url', function ( $url, $p ) {

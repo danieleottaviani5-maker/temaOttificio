@@ -94,21 +94,20 @@ function iride_filter_groups( $only = '' ) {
 /** Barra filtri a tendine: 'links' (negozio, categorie: vai alla pagina) o 'buttons' (homepage: ricarica la griglia via AJAX) */
 function iride_filters_ui( $groups, $mode = 'links', $current = 0, $data = '' ) {
 	if ( ! $groups ) return '';
-	$links = 'links' === $mode;
-	$html  = '<div class="iride-fgroups' . ( $links ? '' : ' iride-collection-filter' ) . '" data-mode="' . esc_attr( $mode ) . '"' . $data . '>';
+	$links  = 'links' === $mode;
+	$active = $links && function_exists( 'iride_active_filters' ) ? iride_active_filters()['cats'] : array();
+	$html   = '<div class="iride-fgroups' . ( $links ? '' : ' iride-collection-filter' ) . '" data-mode="' . esc_attr( $mode ) . '"' . ( $links ? ' data-base="' . esc_url( iride_shop_url() ) . '"' : '' ) . $data . '>';
 	foreach ( $groups as $g ) {
 		$any  = false;
 		$opts = '';
 		foreach ( $g[1] as $t ) {
-			$val = $links ? get_term_link( $t ) : $t->slug;
-			if ( is_wp_error( $val ) ) continue;
-			$on   = $links && (int) $current === (int) $t->term_id;
+			$on   = $links && ( in_array( $t->slug, $active, true ) || ( (int) $current && (int) $current === (int) $t->term_id ) );
 			$any  = $any || $on;
-			$opts .= '<option value="' . esc_attr( $val ) . '"' . selected( $on, true, false ) . '>' . esc_html( $t->name ) . '</option>';
+			$opts .= '<option value="' . esc_attr( $t->slug ) . '"' . selected( $on, true, false ) . '>' . esc_html( $t->name ) . '</option>';
 		}
 		if ( '' === $opts ) continue;
 		$label = $g[0] ?: __( 'Categoria', 'iride' );
-		$html .= '<label class="iride-fselect' . ( $any ? ' on' : '' ) . '"><span class="iride-fgroup-title">' . esc_html( $label ) . '</span><select aria-label="' . esc_attr( $label ) . '"><option value="' . esc_attr( $links ? iride_shop_url() : '' ) . '">' . esc_html__( 'Tutti', 'iride' ) . '</option>' . $opts . '</select></label>';
+		$html .= '<label class="iride-fselect' . ( $any ? ' on' : '' ) . '"><span class="iride-fgroup-title">' . esc_html( $label ) . '</span><select aria-label="' . esc_attr( $label ) . '"><option value="">' . esc_html__( 'Tutti', 'iride' ) . '</option>' . $opts . '</select></label>';
 	}
 	return $html . '</div>';
 }

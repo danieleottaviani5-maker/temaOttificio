@@ -40,7 +40,7 @@ class Iride_Widget_Products extends Iride_Widget_Base {
 		$this->add_control( 'show_link', array( 'label' => __( 'Mostra "Vedi tutto lo shop"', 'iride' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ) );
 		$this->add_control( 'filters', array( 'label' => __( 'Filtri per collezione', 'iride' ), 'type' => Controls_Manager::SWITCHER, 'default' => 'yes' ) );
 		$this->add_control( 'collections', array( 'label' => __( 'Collezioni da mostrare (slug separati da virgola, vuoto = tutte)', 'iride' ), 'type' => Controls_Manager::TEXT, 'condition' => array( 'filters' => 'yes' ) ) );
-		$this->add_control( 'limit', array( 'label' => __( 'Numero prodotti', 'iride' ), 'type' => Controls_Manager::NUMBER, 'default' => 8, 'min' => 1, 'max' => 48 ) );
+		$this->add_control( 'limit', array( 'label' => __( 'Numero prodotti per caricamento (vuoto = come in Impostazioni Iride)', 'iride' ), 'type' => Controls_Manager::NUMBER, 'default' => '', 'placeholder' => (string) iride_opt( 'iride_per_page' ), 'min' => 1, 'max' => 48 ) );
 		$this->add_control( 'columns', array( 'label' => __( 'Colonne', 'iride' ), 'type' => Controls_Manager::NUMBER, 'default' => 4, 'min' => 1, 'max' => 6 ) );
 		$this->add_control( 'category', array( 'label' => __( 'Categoria (slug, facoltativo)', 'iride' ), 'type' => Controls_Manager::TEXT ) );
 		$this->add_control( 'orderby', array( 'label' => __( 'Ordine', 'iride' ), 'type' => Controls_Manager::SELECT, 'default' => 'date', 'options' => array( 'date' => __( 'Più recenti', 'iride' ), 'popularity' => __( 'Più venduti', 'iride' ), 'price' => __( 'Prezzo', 'iride' ), 'rand' => __( 'Casuale', 'iride' ) ) ) );
@@ -49,6 +49,7 @@ class Iride_Widget_Products extends Iride_Widget_Base {
 
 	protected function render() {
 		$s  = $this->get_settings_for_display();
+		$s['limit'] = (int) $s['limit'] ?: (int) iride_opt( 'iride_per_page' );
 		$sc = sprintf( '[products limit="%d" columns="%d" orderby="%s"%s]', (int) $s['limit'], (int) $s['columns'], esc_attr( $s['orderby'] ), $s['category'] ? ' category="' . esc_attr( sanitize_title( $s['category'] ) ) . '"' : '' );
 		echo '<div class="wrap section"><div class="section-head">';
 		if ( $s['heading'] ) echo '<h2>' . esc_html( $s['heading'] ) . '</h2>';

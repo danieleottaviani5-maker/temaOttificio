@@ -30,8 +30,12 @@ add_action( 'elementor/theme/register_locations', function ( $manager ) {
 
 add_action( 'wp_enqueue_scripts', function () {
 	$uri = get_template_directory_uri();
-	wp_enqueue_style( 'iride', $uri . '/assets/css/iride.css', array(), IRIDE_VER );
-	wp_enqueue_script( 'iride', $uri . '/assets/js/iride.js', array(), IRIDE_VER, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	$dir = get_template_directory();
+	// La versione cambia a ogni modifica dei file, così browser e cache caricano sempre l'ultima
+	$vcss = IRIDE_VER . '.' . (int) @filemtime( $dir . '/assets/css/iride.css' );
+	$vjs  = IRIDE_VER . '.' . (int) @filemtime( $dir . '/assets/js/iride.js' );
+	wp_enqueue_style( 'iride', $uri . '/assets/css/iride.css', array(), $vcss );
+	wp_enqueue_script( 'iride', $uri . '/assets/js/iride.js', array(), $vjs, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	$css = iride_theme_css();
 	if ( ! iride_opt( 'iride_sticky_header' ) ) $css .= '.site-header{position:static}';
 	if ( $g = iride_google_font() ) {

@@ -96,9 +96,11 @@ body.iride-menu-left .nav-close{right:auto;left:16px}}
 @media(max-width:700px){.iride-form-card .wpcf7-form{grid-template-columns:1fr}}
 /* anteprima rapida (occhietto) */
 .woocommerce ul.products li.product{position:relative}
-.iride-qv-btn{position:absolute;top:14px;right:14px;z-index:5;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(21,19,28,.12);transition:transform .15s,background .15s,color .15s}
-.iride-qv-btn .iride-ic{width:22px;height:22px}
-.iride-qv-btn:hover,.iride-qv-btn:focus-visible{background:var(--acc);color:#fff;border-color:var(--acc);transform:scale(1.08)}
+.iride-card-actions{display:flex;gap:10px;margin-top:14px;align-items:stretch}
+.iride-card-actions>*{flex:1 1 0;min-width:0;margin:0!important}
+.woocommerce ul.products li.product .iride-card-actions .button,.iride-qv-btn{display:inline-flex;margin:0!important;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px!important;border:1.5px solid var(--ink)!important;border-radius:99px!important;background:none!important;color:var(--ink)!important;font:inherit;font-weight:600;font-size:.92rem;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer;align-self:stretch!important;transition:background .15s,color .15s}
+.woocommerce ul.products li.product .iride-card-actions .button:hover,.iride-qv-btn:hover,.iride-qv-btn:focus-visible{background:var(--ink)!important;color:var(--bg)!important}
+.iride-qv-btn .iride-ic{width:20px;height:20px}
 .qv-lock{overflow:hidden}
 .iride-qv{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(21,19,28,.55)}
 .iride-qv.open{display:flex;animation:qvin .15s ease-out}
@@ -146,10 +148,12 @@ body.iride-menu-left .nav-close{right:auto;left:16px}}
 .chips a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips a:hover,.chips button:hover{border-color:var(--ink)}
 .chips a,.chips button{transition:background .15s,color .15s,border-color .15s;line-height:1.2;font-size:.95rem}
-.iride-fgroups{display:flex;flex-wrap:wrap;gap:20px 44px;margin:0 0 32px;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:18px}
-.iride-fgroup{min-width:0}
-.iride-fgroup-title{display:block;margin:0 0 9px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.iride-fgroups .chips{margin:0}
+.iride-fgroups{display:flex;flex-wrap:wrap;gap:16px 18px;margin:0 0 28px}
+.iride-fselect{display:flex;flex-direction:column;gap:7px;flex:0 1 250px;min-width:190px}
+.iride-fgroup-title{display:block;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.iride-fselect select{-webkit-appearance:none;appearance:none;width:100%;min-height:48px;padding:0 46px 0 20px;border:1.5px solid var(--line);border-radius:99px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315131C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center/14px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.iride-fselect select:hover{border-color:var(--ink)}
+.iride-fselect.on select{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
 .iride-grid{transition:opacity .2s}
 .iride-grid .woocommerce-pagination{display:none}
 .iride-sentinel{height:1px}
@@ -240,7 +244,8 @@ input,select,textarea{font-size:16px}
 .woocommerce ul.products li.product .button{padding:8px 12px!important;font-size:.9rem}
 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4vw;padding-inline:4vw}
 .chips::-webkit-scrollbar{display:none}.chips a,.chips button{white-space:nowrap}
-.iride-fgroups{padding:16px 22px;gap:16px;flex-direction:column}.iride-fgroups .chips{margin-inline:-22px;padding-inline:22px}
+.iride-fgroups{gap:12px}.iride-fselect{flex:1 1 100%}
+.iride-card-actions{gap:8px}.woocommerce ul.products li.product .iride-card-actions .button,.iride-qv-btn{font-size:.82rem;padding:8px 6px!important}.iride-qv-btn .iride-ic{width:18px;height:18px}
 .iride-filters form{padding:16px;gap:16px}.iride-filters fieldset{min-width:100%}
 .woocommerce div.product div.images,.woocommerce div.product div.summary{float:none!important;width:100%!important}
 .site-footer .wrap{flex-direction:column}

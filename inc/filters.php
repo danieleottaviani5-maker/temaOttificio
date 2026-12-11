@@ -107,9 +107,11 @@ add_action( 'woocommerce_before_shop_loop', function () {
 
 // Caricamento automatico dei prodotti su shop e categorie
 add_action( 'wp_enqueue_scripts', function () {
-	if ( iride_opt( 'iride_infinite' ) && ( is_shop() || is_product_taxonomy() ) ) {
-		wp_add_inline_script( 'iride', 'window.irideShopInfinite=true;', 'before' );
-	}
+	if ( ! iride_opt( 'iride_infinite' ) || ! ( is_shop() || is_product_taxonomy() ) ) return;
+	global $wp_query;
+	$paged = max( 1, (int) get_query_var( 'paged' ) );
+	if ( (int) $wp_query->max_num_pages <= $paged ) return;
+	wp_add_inline_script( 'iride', 'window.irideShopInfinite=' . wp_json_encode( array( 'next' => get_pagenum_link( $paged + 1, false ) ) ) . ';', 'before' );
 } );
 
 // Griglia prodotti filtrata per categoria (homepage e blocco Elementor)
@@ -121,6 +123,11 @@ function iride_ajax_products() {
 	$cols  = isset( $_GET['cols'] ) ? min( 6, max( 1, absint( $_GET['cols'] ) ) ) : 4; // phpcs:ignore WordPress.Security.NonceVerification
 	$_GET['product-page'] = isset( $_GET['page'] ) ? max( 1, absint( $_GET['page'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
 	$sc    = sprintf( '[products limit="%d" columns="%d" orderby="date" paginate="true"%s]', $limit, $cols, $cat ? ' category="' . esc_attr( $cat ) . '"' : '' );
+	// Solo le schede: niente filtri, conteggio o ordinamento del negozio; carrello senza passare da admin-ajax
+	remove_all_actions( 'woocommerce_before_shop_loop' );
+	add_filter( 'woocommerce_product_add_to_cart_url', function ( $url, $p ) {
+		return ( $p->is_type( 'simple' ) && $p->is_purchasable() && $p->is_in_stock() ) ? add_query_arg( 'add-to-cart', $p->get_id(), iride_shop_url() ) : $url;
+	}, 10, 2 );
 	wp_send_json_success( array( 'html' => do_shortcode( $sc ) ) );
 }
 

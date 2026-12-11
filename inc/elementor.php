@@ -48,7 +48,7 @@ function iride_seed_home_layout( $id ) {
 	};
 	$data = array( $section( 'iride_hero' ) );
 	if ( class_exists( 'WooCommerce' ) ) {
-		$data[] = $section( 'iride_products', array( 'heading' => 'Le montature', 'limit' => 12, 'columns' => 4, 'show_link' => 'yes', 'filters' => 'yes' ) );
+		$data[] = $section( 'iride_products', array( 'heading' => 'Le montature', 'columns' => 4, 'show_link' => 'yes', 'filters' => 'yes' ) );
 	}
 	update_post_meta( $id, '_elementor_edit_mode', 'builder' );
 	update_post_meta( $id, '_elementor_template_type', 'wp-page' );

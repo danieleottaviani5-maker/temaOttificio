@@ -91,24 +91,24 @@ function iride_filter_groups( $only = '' ) {
 	return $groups;
 }
 
-/** Barra filtri uniforme: 'links' (negozio, pagine categoria) o 'buttons' (filtro AJAX sulla griglia) */
+/** Barra filtri a tendine: 'links' (negozio, categorie: vai alla pagina) o 'buttons' (homepage: ricarica la griglia via AJAX) */
 function iride_filters_ui( $groups, $mode = 'links', $current = 0, $data = '' ) {
 	if ( ! $groups ) return '';
 	$links = 'links' === $mode;
-	$html  = '<div class="iride-fgroups' . ( $links ? '' : ' iride-collection-filter' ) . '"' . $data . '>';
-	foreach ( $groups as $i => $g ) {
-		$html .= '<div class="iride-fgroup">' . ( $g[0] ? '<span class="iride-fgroup-title">' . esc_html( $g[0] ) . '</span>' : '' ) . '<ul class="chips">';
-		if ( 0 === $i ) {
-			$html .= $links
-				? '<li><a class="' . ( $current ? '' : 'on' ) . '" href="' . esc_url( iride_shop_url() ) . '">' . esc_html__( 'Tutti', 'iride' ) . '</a></li>'
-				: '<li><button type="button" class="on" data-filter="*">' . esc_html__( 'Tutti', 'iride' ) . '</button></li>';
-		}
+	$html  = '<div class="iride-fgroups' . ( $links ? '' : ' iride-collection-filter' ) . '" data-mode="' . esc_attr( $mode ) . '"' . $data . '>';
+	foreach ( $groups as $g ) {
+		$any  = false;
+		$opts = '';
 		foreach ( $g[1] as $t ) {
-			$html .= $links
-				? '<li><a class="' . ( (int) $current === (int) $t->term_id ? 'on' : '' ) . '" href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a></li>'
-				: '<li><button type="button" data-filter="' . esc_attr( $t->slug ) . '">' . esc_html( $t->name ) . '</button></li>';
+			$val = $links ? get_term_link( $t ) : $t->slug;
+			if ( is_wp_error( $val ) ) continue;
+			$on   = $links && (int) $current === (int) $t->term_id;
+			$any  = $any || $on;
+			$opts .= '<option value="' . esc_attr( $val ) . '"' . selected( $on, true, false ) . '>' . esc_html( $t->name ) . '</option>';
 		}
-		$html .= '</ul></div>';
+		if ( '' === $opts ) continue;
+		$label = $g[0] ?: __( 'Categoria', 'iride' );
+		$html .= '<label class="iride-fselect' . ( $any ? ' on' : '' ) . '"><span class="iride-fgroup-title">' . esc_html( $label ) . '</span><select aria-label="' . esc_attr( $label ) . '"><option value="' . esc_attr( $links ? iride_shop_url() : '' ) . '">' . esc_html__( 'Tutti', 'iride' ) . '</option>' . $opts . '</select></label>';
 	}
 	return $html . '</div>';
 }

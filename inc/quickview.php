@@ -1,12 +1,14 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-// Occhietto sulle schede prodotto: apre l'anteprima rapida
+// Azioni sulla scheda prodotto: "Aggiungi al carrello" e "Visualizza" (anteprima rapida) al 50% ciascuno
+add_action( 'woocommerce_after_shop_loop_item', function () { echo '<div class="iride-card-actions">'; }, 9 );
 add_action( 'woocommerce_after_shop_loop_item', function () {
 	global $product;
 	if ( ! $product ) return;
-	echo '<button type="button" class="iride-qv-btn" data-id="' . (int) $product->get_id() . '" aria-label="' . esc_attr( sprintf( /* translators: %s: nome prodotto */ __( 'Anteprima rapida: %s', 'iride' ), $product->get_name() ) ) . '"><span class="iride-ic ic-eye" aria-hidden="true"></span></button>';
+	echo '<button type="button" class="iride-qv-btn" data-id="' . (int) $product->get_id() . '" aria-label="' . esc_attr( sprintf( /* translators: %s: nome prodotto */ __( 'Visualizza anteprima: %s', 'iride' ), $product->get_name() ) ) . '"><span class="iride-ic ic-eye" aria-hidden="true"></span><span class="iride-qv-label">' . esc_html__( 'Visualizza', 'iride' ) . '</span></button>';
 }, 20 );
+add_action( 'woocommerce_after_shop_loop_item', function () { echo '</div>'; }, 30 );
 
 add_action( 'wp_enqueue_scripts', function () {
 	wp_add_inline_script( 'iride', 'window.irideAjax=' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ';', 'before' );
